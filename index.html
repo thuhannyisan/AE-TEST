@@ -1,0 +1,5391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Aurex Edge — premium market intelligence, live charts, economic calendar, analysis, education and VIP trading insights."
+  />
+  <title>Aurex Edge | Collapsible Trading Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg: #06100d;
+      --bg-soft: #0a1713;
+      --panel: rgba(13, 29, 24, 0.72);
+      --panel-strong: #0d1d18;
+      --panel-light: rgba(255, 255, 255, 0.035);
+      --green: #0d3d2d;
+      --green-bright: #2cb67d;
+      --gold: #d5ad58;
+      --gold-light: #f4d68c;
+      --white: #f7f8f4;
+      --muted: #95a39d;
+      --danger: #ef6f6c;
+      --success: #36c98f;
+      --border: rgba(213, 173, 88, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --container: 1380px;
+      --header-height: 82px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 85% 5%, rgba(27, 94, 69, 0.22), transparent 30%),
+        radial-gradient(circle at 10% 45%, rgba(213, 173, 88, 0.08), transparent 26%),
+        var(--bg);
+      color: var(--white);
+      font-family: "DM Sans", sans-serif;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.15;
+      background-image:
+        linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, black, transparent 80%);
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: min(calc(100% - 48px), var(--container));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 92px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 34px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 12px;
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    h1, h2, h3, h4 {
+      line-height: 1.12;
+    }
+
+    h1, h2 {
+      font-family: "Playfair Display", serif;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 3.6vw, 3.4rem);
+      letter-spacing: -0.035em;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+    }
+
+    .section-copy {
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .text-gold {
+      color: var(--gold-light);
+    }
+
+    .card {
+      position: relative;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.015)),
+        var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+    }
+
+    .gold-border {
+      border-color: var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: 0.25s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-gold {
+      color: #10130f;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      box-shadow: 0 10px 30px rgba(213, 173, 88, 0.2);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 14px 38px rgba(213, 173, 88, 0.3);
+    }
+
+    .btn-outline {
+      border-color: var(--border);
+      background: rgba(255,255,255,.025);
+      color: var(--white);
+    }
+
+    .btn-outline:hover {
+      border-color: rgba(213, 173, 88, 0.55);
+      background: rgba(213, 173, 88, 0.08);
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-height);
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255,255,255,.055);
+      background: rgba(5, 14, 11, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: 0.25s ease;
+    }
+
+    .site-header.scrolled {
+      height: 72px;
+      background: rgba(5, 14, 11, 0.92);
+      box-shadow: 0 10px 40px rgba(0,0,0,.26);
+    }
+
+    .navbar {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(213, 173, 88, 0.48);
+      border-radius: 50%;
+      color: var(--gold-light);
+      font-family: "Playfair Display", serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.14), transparent 28%),
+        linear-gradient(145deg, #123a2d, #07120f);
+      box-shadow: 0 0 30px rgba(213, 173, 88, 0.08);
+    }
+
+    .brand-name {
+      font-family: "Playfair Display", serif;
+      font-size: 1.24rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-name span {
+      color: var(--gold-light);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      position: relative;
+      color: #c6cfca;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -8px;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: 0.25s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--white);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      display: none;
+      width: 45px;
+      height: 45px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      color: var(--white);
+      background: rgba(255,255,255,.04);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 840px;
+      padding: 180px 0 110px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      right: -180px;
+      top: 25px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(35, 108, 78, 0.26), transparent 68%);
+      filter: blur(6px);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(560px, 1.08fr);
+      gap: 70px;
+      align-items: center;
+    }
+
+    .hero-copy h1 {
+      max-width: 720px;
+      margin-bottom: 22px;
+      font-size: clamp(3.4rem, 6vw, 6.7rem);
+      letter-spacing: -0.055em;
+    }
+
+    .hero-copy h1 span {
+      display: block;
+      color: var(--gold-light);
+    }
+
+    .hero-copy > p {
+      max-width: 610px;
+      color: #abb7b1;
+      font-size: 1.08rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 34px;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 26px;
+      margin-top: 44px;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #bcc6c1;
+      font-size: 0.86rem;
+    }
+
+    .trust-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold-light);
+      background: rgba(213,173,88,.06);
+    }
+
+    .hero-terminal {
+      min-height: 560px;
+      border-color: rgba(213,173,88,.26);
+      background:
+        linear-gradient(145deg, rgba(8, 36, 27, 0.9), rgba(7, 15, 13, 0.96)),
+        var(--panel);
+      transform: perspective(1200px) rotateY(-2deg) rotateX(1deg);
+      animation: terminalFloat 7s ease-in-out infinite;
+    }
+
+    @keyframes terminalFloat {
+      0%, 100% { transform: perspective(1200px) rotateY(-2deg) rotateX(1deg) translateY(0); }
+      50% { transform: perspective(1200px) rotateY(-1deg) rotateX(.5deg) translateY(-9px); }
+    }
+
+    .terminal-top {
+      height: 74px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .terminal-symbol {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .symbol-badge {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #18150d;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f8dd97, #c89a3c);
+    }
+
+    .terminal-symbol strong {
+      display: block;
+      font-size: 0.98rem;
+    }
+
+    .terminal-symbol small {
+      color: var(--muted);
+    }
+
+    .terminal-price {
+      text-align: right;
+    }
+
+    .terminal-price strong {
+      display: block;
+      font-size: 1.28rem;
+    }
+
+    .terminal-price small {
+      color: var(--success);
+    }
+
+    .terminal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .timeframe {
+      padding: 6px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .timeframe.active,
+    .timeframe:hover {
+      border-color: var(--border);
+      color: var(--gold-light);
+      background: rgba(213,173,88,.075);
+    }
+
+    #heroChart {
+      width: 100%;
+      height: 388px;
+    }
+
+    .terminal-footer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .mini-stat {
+      padding: 16px;
+      text-align: center;
+      border-right: 1px solid var(--border-soft);
+    }
+
+    .mini-stat:last-child {
+      border-right: 0;
+    }
+
+    .mini-stat span {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .mini-stat strong {
+      font-size: 0.9rem;
+    }
+
+    /* Ticker */
+    .ticker-wrap {
+      position: relative;
+      z-index: 5;
+      margin-top: -42px;
+    }
+
+    .ticker {
+      display: flex;
+      align-items: stretch;
+      min-height: 84px;
+      border-color: rgba(213,173,88,.28);
+      background: rgba(9, 23, 18, 0.9);
+    }
+
+    .ticker-label {
+      width: 150px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-soft);
+      color: var(--gold-light);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      background: rgba(213,173,88,.06);
+    }
+
+    .ticker-track {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .ticker-items {
+      width: max-content;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      animation: tickerMove 30s linear infinite;
+    }
+
+    .ticker-track:hover .ticker-items {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      min-width: 220px;
+      padding: 0 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-right: 1px solid var(--border-soft);
+    }
+
+    .ticker-item strong {
+      display: block;
+      font-size: .9rem;
+    }
+
+    .ticker-item span {
+      display: block;
+      color: var(--muted);
+      font-size: .74rem;
+    }
+
+    .ticker-value {
+      text-align: right;
+    }
+
+    .up {
+      color: var(--success) !important;
+    }
+
+    .down {
+      color: var(--danger) !important;
+    }
+
+    /* Market overview */
+    .market-grid {
+      display: grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap: 24px;
+    }
+
+    .chart-card {
+      min-height: 540px;
+    }
+
+    .card-head {
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .card-head p {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .price-stack {
+      text-align: right;
+    }
+
+    .price-stack strong {
+      display: block;
+      font-size: 1.45rem;
+    }
+
+    .price-stack span {
+      font-size: .8rem;
+    }
+
+    #mainChart {
+      height: 430px;
+    }
+
+    .market-side {
+      display: grid;
+      gap: 24px;
+    }
+
+    .sentiment-card,
+    .watchlist-card {
+      padding: 24px;
+    }
+
+    .sentiment-meter {
+      position: relative;
+      width: 230px;
+      height: 115px;
+      margin: 26px auto 8px;
+      overflow: hidden;
+    }
+
+    .sentiment-meter::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 230px 230px 0 0;
+      background: conic-gradient(
+        from 270deg at 50% 100%,
+        var(--danger) 0deg 55deg,
+        #d5a94c 55deg 105deg,
+        var(--success) 105deg 180deg,
+        transparent 180deg
+      );
+    }
+
+    .sentiment-meter::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 80px;
+      left: 35px;
+      bottom: 0;
+      border-radius: 160px 160px 0 0;
+      background: #0c1915;
+    }
+
+    .meter-needle {
+      position: absolute;
+      z-index: 2;
+      width: 5px;
+      height: 82px;
+      left: calc(50% - 2px);
+      bottom: 0;
+      border-radius: 4px;
+      background: var(--white);
+      transform-origin: bottom center;
+      transform: rotate(32deg);
+      box-shadow: 0 0 12px rgba(255,255,255,.35);
+    }
+
+    .meter-center {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      bottom: -7px;
+      width: 22px;
+      height: 22px;
+      transform: translateX(-50%);
+      border: 5px solid #0c1915;
+      border-radius: 50%;
+      background: var(--gold-light);
+    }
+
+    .sentiment-result {
+      text-align: center;
+    }
+
+    .sentiment-result strong {
+      display: block;
+      color: var(--success);
+      font-family: "Playfair Display", serif;
+      font-size: 1.65rem;
+    }
+
+    .sentiment-result span {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .watchlist {
+      margin-top: 15px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .watch-row {
+      padding: 12px 0;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .watch-row:last-child {
+      border-bottom: 0;
+    }
+
+    .watch-symbol strong {
+      display: block;
+      font-size: .9rem;
+    }
+
+    .watch-symbol span {
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .spark {
+      width: 70px;
+      height: 26px;
+    }
+
+    .watch-price {
+      text-align: right;
+    }
+
+    .watch-price strong {
+      display: block;
+      font-size: .87rem;
+    }
+
+    .watch-price span {
+      font-size: .7rem;
+    }
+
+    /* Calendar */
+    .calendar-card {
+      padding: 4px 0;
+    }
+
+    .calendar-tools {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 13px;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      color: var(--muted);
+      background: rgba(255,255,255,.025);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      color: var(--gold-light);
+      border-color: var(--border);
+      background: rgba(213,173,88,.07);
+    }
+
+    .calendar-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .calendar-table th,
+    .calendar-table td {
+      padding: 17px 22px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .calendar-table th {
+      color: var(--muted);
+      font-size: .72rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .calendar-table td {
+      font-size: .87rem;
+    }
+
+    .calendar-table tbody tr {
+      transition: .2s ease;
+    }
+
+    .calendar-table tbody tr:hover {
+      background: rgba(255,255,255,.025);
+    }
+
+    .impact {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .impact i {
+      width: 5px;
+      height: 18px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.1);
+    }
+
+    .impact.high i {
+      background: var(--danger);
+    }
+
+    .impact.medium i:nth-child(-n+2) {
+      background: #e8b84f;
+    }
+
+    .flag {
+      display: inline-grid;
+      place-items: center;
+      width: 31px;
+      height: 24px;
+      margin-right: 9px;
+      border: 1px solid var(--border-soft);
+      border-radius: 5px;
+      font-size: .72rem;
+      background: rgba(255,255,255,.04);
+    }
+
+    .event-name strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: .88rem;
+    }
+
+    .event-name span {
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    /* Insights */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .insight-card {
+      padding: 26px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      transition: .28s ease;
+    }
+
+    .insight-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(213,173,88,.38);
+    }
+
+    .insight-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--gold-light);
+      background: rgba(213,173,88,.065);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .insight-meta time {
+      color: var(--muted);
+      font-size: .73rem;
+    }
+
+    .insight-card h3 {
+      margin-bottom: 13px;
+      font-family: "Playfair Display", serif;
+      font-size: 1.35rem;
+    }
+
+    .insight-card p {
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .read-more {
+      margin-top: auto;
+      padding-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--gold-light);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    /* Analysis */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 24px;
+    }
+
+    .analysis-summary {
+      padding: 34px;
+    }
+
+    .analysis-summary h3 {
+      margin: 6px 0 14px;
+      font-family: "Playfair Display", serif;
+      font-size: 2rem;
+    }
+
+    .analysis-summary > p {
+      color: var(--muted);
+    }
+
+    .signal-box {
+      margin-top: 28px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(213,173,88,.045);
+    }
+
+    .signal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 17px;
+    }
+
+    .signal-head strong {
+      font-size: .88rem;
+    }
+
+    .signal {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .signal div {
+      padding: 14px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      text-align: center;
+      background: rgba(255,255,255,.025);
+    }
+
+    .signal span {
+      display: block;
+      color: var(--muted);
+      font-size: .68rem;
+      text-transform: uppercase;
+    }
+
+    .signal strong {
+      display: block;
+      margin-top: 4px;
+      font-size: .86rem;
+    }
+
+    .analysis-panel {
+      padding: 26px;
+    }
+
+    .levels {
+      display: grid;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .level-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 80px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .level-row span {
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .level-track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255,255,255,.055);
+    }
+
+    .level-track i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #1d7051, var(--gold));
+    }
+
+    .level-row strong {
+      text-align: right;
+      font-size: .82rem;
+    }
+
+    .indicator-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 27px;
+    }
+
+    .indicator {
+      padding: 16px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .indicator span {
+      display: block;
+      color: var(--muted);
+      font-size: .7rem;
+    }
+
+    .indicator strong {
+      display: block;
+      margin-top: 5px;
+      font-size: .88rem;
+    }
+
+    /* VIP */
+    .vip-wrap {
+      position: relative;
+      padding: 1px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(244,214,140,.8), rgba(32,99,73,.4), rgba(213,173,88,.3));
+      box-shadow: 0 35px 100px rgba(0,0,0,.46);
+    }
+
+    .vip-card {
+      position: relative;
+      padding: 58px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 56px;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 29px;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(213,173,88,.16), transparent 32%),
+        linear-gradient(135deg, #102a21, #07120f 58%, #0a1612);
+    }
+
+    .vip-card::before {
+      content: "AE";
+      position: absolute;
+      right: -30px;
+      bottom: -120px;
+      color: rgba(255,255,255,.025);
+      font-family: "Playfair Display", serif;
+      font-size: 22rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .vip-copy {
+      position: relative;
+      z-index: 2;
+    }
+
+    .vip-copy h2 {
+      max-width: 690px;
+      margin-bottom: 18px;
+    }
+
+    .vip-copy p {
+      max-width: 610px;
+      color: #aebbb5;
+    }
+
+    .vip-features {
+      margin: 28px 0 32px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .vip-feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #d3dad6;
+      font-size: .87rem;
+    }
+
+    .vip-feature i {
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold-light);
+      font-style: normal;
+      background: rgba(213,173,88,.07);
+    }
+
+    .membership {
+      position: relative;
+      z-index: 2;
+      padding: 30px;
+      border: 1px solid rgba(213,173,88,.28);
+      border-radius: 22px;
+      background: rgba(4, 12, 9, 0.56);
+      backdrop-filter: blur(16px);
+    }
+
+    .membership-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .membership-top h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 1.45rem;
+    }
+
+    .price {
+      text-align: right;
+    }
+
+    .price strong {
+      color: var(--gold-light);
+      font-family: "Playfair Display", serif;
+      font-size: 2rem;
+    }
+
+    .price span {
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .membership-list {
+      margin: 23px 0;
+      display: grid;
+      gap: 13px;
+      color: #cbd4cf;
+      font-size: .86rem;
+    }
+
+    .membership-list div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .membership-list div::before {
+      content: "✓";
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .membership .btn {
+      width: 100%;
+    }
+
+    .disclaimer {
+      margin-top: 13px;
+      color: #77837e;
+      font-size: .68rem;
+      text-align: center;
+    }
+
+    /* Education */
+    .education-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .education-card {
+      padding: 24px;
+      min-height: 220px;
+      transition: .25s ease;
+    }
+
+    .education-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(213,173,88,.34);
+    }
+
+    .edu-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 25px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--gold-light);
+      background: rgba(213,173,88,.07);
+    }
+
+    .education-card h3 {
+      margin-bottom: 9px;
+    }
+
+    .education-card p {
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    /* Footer */
+    footer {
+      padding: 64px 0 30px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(3, 10, 8, .5);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 44px;
+    }
+
+    .footer-brand p {
+      max-width: 420px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    .footer-column h4 {
+      margin-bottom: 16px;
+      color: var(--gold-light);
+      font-size: .83rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .footer-column a {
+      display: block;
+      margin: 9px 0;
+      color: var(--muted);
+      font-size: .83rem;
+      transition: .2s ease;
+    }
+
+    .footer-column a:hover {
+      color: var(--white);
+      transform: translateX(3px);
+    }
+
+    .footer-bottom {
+      margin-top: 48px;
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-top: 1px solid var(--border-soft);
+      color: #6f7d76;
+      font-size: .72rem;
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .nav-links {
+        gap: 16px;
+      }
+
+      .nav-links a {
+        font-size: .79rem;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 38px;
+      }
+
+      .education-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .menu-btn {
+        display: grid;
+        place-items: center;
+      }
+
+      .nav-actions .btn-gold {
+        display: none;
+      }
+
+      .nav-links {
+        position: fixed;
+        top: 82px;
+        left: 24px;
+        right: 24px;
+        padding: 22px;
+        display: grid;
+        gap: 8px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(6,16,13,.97);
+        box-shadow: var(--shadow);
+        transform: translateY(-16px);
+        opacity: 0;
+        pointer-events: none;
+        transition: .25s ease;
+      }
+
+      .nav-links.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .nav-links a {
+        display: block;
+        padding: 10px;
+        font-size: .88rem;
+      }
+
+      .hero {
+        padding-top: 145px;
+      }
+
+      .hero-grid,
+      .market-grid,
+      .analysis-grid,
+      .vip-card {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-terminal {
+        transform: none;
+        animation: none;
+      }
+
+      .insights-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .vip-card {
+        padding: 42px;
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: min(calc(100% - 28px), var(--container));
+      }
+
+      .section {
+        padding: 72px 0;
+      }
+
+      .section-header {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-bottom: 90px;
+      }
+
+      .hero-copy h1 {
+        font-size: clamp(3rem, 14vw, 4.4rem);
+      }
+
+      .ticker-label {
+        display: none;
+      }
+
+      .hero-terminal {
+        min-height: 520px;
+      }
+
+      .terminal-footer {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mini-stat:nth-child(2) {
+        border-right: 0;
+      }
+
+      .mini-stat:nth-child(-n+2) {
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .calendar-card {
+        overflow-x: auto;
+      }
+
+      .calendar-table {
+        min-width: 850px;
+      }
+
+      .calendar-tools {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .insights-grid,
+      .education-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .indicator-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .vip-card {
+        padding: 30px 22px;
+      }
+
+      .vip-features {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  
+    /* Aurex Edge light logo-background theme */
+    :root {
+      --bg: #f7f6f2;
+      --bg-soft: #efeee8;
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-strong: #ffffff;
+      --panel-light: rgba(8, 53, 40, 0.035);
+      --green: #083b2e;
+      --green-bright: #126047;
+      --gold: #c79a2f;
+      --gold-light: #d8b14e;
+      --white: #12362c;
+      --muted: #687a73;
+      --danger: #bf5754;
+      --success: #167b57;
+      --border: rgba(183, 137, 37, 0.35);
+      --border-soft: rgba(8, 59, 46, 0.11);
+      --shadow: 0 24px 70px rgba(22, 48, 39, 0.10);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 84% 4%, rgba(199, 154, 47, 0.11), transparent 25%),
+        radial-gradient(circle at 8% 35%, rgba(8, 59, 46, 0.07), transparent 25%),
+        linear-gradient(145deg, #ffffff 0%, #f8f7f3 48%, #f1efe8 100%);
+      color: var(--white);
+    }
+
+    body::before {
+      opacity: 0.24;
+      background-image:
+        linear-gradient(rgba(8,59,46,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(8,59,46,.035) 1px, transparent 1px);
+    }
+
+    .site-header {
+      background: rgba(250, 249, 246, 0.80);
+      border-bottom-color: rgba(8, 59, 46, 0.09);
+    }
+
+    .site-header.scrolled {
+      background: rgba(250, 249, 246, 0.96);
+      box-shadow: 0 10px 35px rgba(22, 48, 39, .08);
+    }
+
+    .nav-links a {
+      color: #425a51;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #083b2e;
+    }
+
+    .brand-mark {
+      color: var(--gold);
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.9), transparent 30%),
+        linear-gradient(145deg, #ffffff, #f0eee7);
+      box-shadow: 0 8px 25px rgba(8,59,46,.10);
+    }
+
+    .card {
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.92), rgba(248,247,243,.76)),
+        var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::before {
+      background: radial-gradient(circle, rgba(199,154,47,.12), transparent 68%);
+    }
+
+    .hero-terminal {
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.98), rgba(240,243,238,.96)),
+        var(--panel);
+    }
+
+    .ticker {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .ticker-label {
+      background: rgba(199,154,47,.09);
+    }
+
+    .sentiment-meter::after {
+      background: #f7f6f2;
+    }
+
+    .meter-center {
+      border-color: #f7f6f2;
+    }
+
+    .vip-card {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(199,154,47,.13), transparent 34%),
+        linear-gradient(135deg, #ffffff, #f1f2ed 58%, #ecebe5);
+    }
+
+    .vip-card::before {
+      color: rgba(8,59,46,.035);
+    }
+
+    .membership {
+      background: rgba(255,255,255,.72);
+    }
+
+    footer {
+      background: rgba(240, 239, 233, .72);
+    }
+
+    .btn-outline {
+      background: rgba(255,255,255,.54);
+    }
+
+    .btn-outline:hover {
+      background: rgba(199,154,47,.10);
+    }
+
+    .timeframe.active,
+    .timeframe:hover,
+    .filter-btn.active,
+    .filter-btn:hover,
+    .tag,
+    .signal-box,
+    .edu-icon,
+    .vip-feature i,
+    .trust-icon {
+      background: rgba(199,154,47,.09);
+    }
+
+    .indicator,
+    .signal div,
+    .filter-btn,
+    .menu-btn {
+      background: rgba(255,255,255,.62);
+    }
+
+    .level-track {
+      background: rgba(8,59,46,.09);
+    }
+
+    .calendar-table tbody tr:hover,
+    .watch-row:hover {
+      background: rgba(8,59,46,.025);
+    }
+
+    @media (max-width: 980px) {
+      .nav-links {
+        background: rgba(250,249,246,.98);
+      }
+    }
+
+  
+    .tradingview-widget-container,
+    .tradingview-widget-container__widget {
+      width: 100%;
+      height: 100%;
+    }
+
+    #heroChart {
+      height: 388px;
+      overflow: hidden;
+    }
+
+    #mainChart {
+      height: 430px;
+      overflow: hidden;
+    }
+
+  
+    .ff-source-note {
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: .74rem;
+    }
+
+    .ff-source-note a {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .ff-source-note span {
+      margin-left: auto;
+    }
+
+    .calendar-status {
+      text-align: center !important;
+      padding: 34px !important;
+      color: var(--muted);
+    }
+
+    .calendar-status a {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    @media (max-width: 720px) {
+      .ff-source-note span {
+        width: 100%;
+        margin-left: 0;
+      }
+    }
+
+  
+    /* Larger hero TradingView chart */
+    .hero {
+      min-height: 760px;
+      padding-top: 145px;
+      padding-bottom: 88px;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(420px, .72fr) minmax(700px, 1.28fr);
+      gap: 46px;
+      align-items: center;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(3.25rem, 5vw, 5.85rem);
+    }
+
+    .hero-chart-card {
+      height: 600px;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      transform: none;
+      animation: none;
+      overflow: hidden;
+    }
+
+    .hero-chart-heading {
+      min-height: 76px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-soft);
+      flex: 0 0 auto;
+    }
+
+    .hero-chart-heading small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+    }
+
+    .hero-tv-chart {
+      width: 100%;
+      height: auto !important;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .hero-tv-chart iframe {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 520px !important;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(22,123,87,.2);
+      border-radius: 999px;
+      color: var(--success);
+      background: rgba(22,123,87,.07);
+      font-size: .75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .live-badge i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 5px rgba(22,123,87,.09);
+    }
+
+    /* Reliable economic calendar embed */
+    .calendar-widget-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .calendar-widget-heading {
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .calendar-widget-heading strong {
+      display: block;
+      font-family: "Playfair Display", serif;
+      font-size: 1.35rem;
+    }
+
+    .calendar-widget-heading p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .source-pill {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--gold);
+      background: rgba(199,154,47,.08);
+      font-size: .72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .economic-calendar-widget {
+      width: 100%;
+      height: 650px;
+      min-height: 650px;
+    }
+
+    .economic-calendar-widget iframe {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 650px !important;
+    }
+
+    .calendar-widget-note {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: .74rem;
+    }
+
+    @media (max-width: 1250px) {
+      .hero-grid {
+        grid-template-columns: .8fr 1.2fr;
+      }
+
+      .hero-chart-card {
+        height: 560px;
+        min-height: 560px;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-chart-card {
+        height: 620px;
+        min-height: 620px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero-chart-card {
+        height: 520px;
+        min-height: 520px;
+      }
+
+      .hero-tv-chart iframe {
+        min-height: 440px !important;
+      }
+
+      .calendar-widget-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .economic-calendar-widget,
+      .economic-calendar-widget iframe {
+        height: 580px !important;
+        min-height: 580px !important;
+      }
+    }
+
+  
+    /* Hero summary */
+    .hero-summary-card {
+      min-height: 500px;
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      transform: none;
+      animation: none;
+      overflow: hidden;
+    }
+
+    .hero-summary-glow {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      right: -120px;
+      top: -130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(199,154,47,.2), transparent 68%);
+    }
+
+    .hero-summary-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-summary-content h3 {
+      max-width: 620px;
+      margin: 22px 0 16px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(2rem, 3.6vw, 3.35rem);
+      line-height: 1.08;
+    }
+
+    .hero-summary-content > p {
+      max-width: 620px;
+      color: var(--muted);
+    }
+
+    .hero-summary-grid {
+      margin: 30px 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .hero-summary-grid div {
+      padding: 17px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: rgba(255,255,255,.55);
+    }
+
+    .hero-summary-grid span {
+      display: block;
+      color: var(--muted);
+      font-size: .69rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .hero-summary-grid strong {
+      display: block;
+      margin-top: 5px;
+      font-size: .9rem;
+    }
+
+    /* Dedicated Gold workspace */
+    .gold-workspace-section {
+      padding-top: 105px;
+    }
+
+    .gold-chart-shell {
+      overflow: hidden;
+    }
+
+    .gold-chart-header,
+    .market-panel-heading {
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .gold-chart-header p,
+    .market-panel-heading p {
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .gold-chart-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chart-open-btn {
+      min-height: 39px;
+      padding: 0 14px;
+      font-size: .76rem;
+    }
+
+    .gold-main-chart {
+      width: 100%;
+      height: 720px;
+      min-height: 720px;
+    }
+
+    .gold-main-chart iframe {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 720px !important;
+    }
+
+    /* Markets dashboard */
+    .markets-dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(310px, .58fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .market-overview-shell {
+      overflow: hidden;
+    }
+
+    .market-overview-widget {
+      width: 100%;
+      height: 650px;
+      min-height: 650px;
+    }
+
+    .market-overview-widget iframe {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 650px !important;
+    }
+
+    .market-guide {
+      padding: 0 24px 24px;
+    }
+
+    .market-guide .market-panel-heading {
+      margin: 0 -24px 8px;
+    }
+
+    .watch-group {
+      padding: 20px 0;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .watch-group-number {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: .72rem;
+      font-weight: 800;
+      background: rgba(199,154,47,.07);
+    }
+
+    .watch-group strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: .9rem;
+    }
+
+    .watch-group p {
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .market-tip {
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: rgba(199,154,47,.06);
+    }
+
+    .market-tip p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    @media (max-width: 1100px) {
+      .markets-dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      .market-guide {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0 20px;
+      }
+
+      .market-guide .market-panel-heading,
+      .market-tip {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero-summary-card {
+        min-height: auto;
+        padding: 30px 22px;
+      }
+
+      .hero-summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gold-chart-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .gold-chart-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .gold-main-chart,
+      .gold-main-chart iframe {
+        height: 560px !important;
+        min-height: 560px !important;
+      }
+
+      .market-overview-widget,
+      .market-overview-widget iframe {
+        height: 620px !important;
+        min-height: 620px !important;
+      }
+
+      .market-guide {
+        display: block;
+      }
+    }
+
+  
+    /* Theme switch */
+    .theme-toggle {
+      min-height: 43px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      color: var(--white);
+      background: rgba(255,255,255,.48);
+      font-size: .78rem;
+      font-weight: 800;
+      transition: .25s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .theme-toggle-icon {
+      font-size: 1rem;
+    }
+
+    /* Market candlestick layout */
+    .market-candles-layout {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .symbol-selector {
+      height: 720px;
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .symbol-selector-head {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .symbol-selector-head p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+
+    .symbol-tabs {
+      margin: 16px 0 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .symbol-category {
+      min-height: 36px;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      color: var(--muted);
+      background: rgba(255,255,255,.35);
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    .symbol-category.active,
+    .symbol-category:hover {
+      color: var(--gold);
+      border-color: var(--border);
+      background: rgba(199,154,47,.09);
+    }
+
+    .symbol-list {
+      display: none;
+      max-height: 574px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .symbol-list.active {
+      display: block;
+    }
+
+    .symbol-button {
+      width: 100%;
+      padding: 14px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 0;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--white);
+      background: transparent;
+      text-align: left;
+      transition: .2s ease;
+    }
+
+    .symbol-button:hover,
+    .symbol-button.active {
+      padding-left: 10px;
+      padding-right: 10px;
+      border-radius: 10px;
+      color: var(--gold);
+      background: rgba(199,154,47,.08);
+    }
+
+    .symbol-button strong,
+    .symbol-button small {
+      display: block;
+    }
+
+    .symbol-button strong {
+      font-size: .84rem;
+    }
+
+    .symbol-button small {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .68rem;
+    }
+
+    .symbol-button i {
+      font-style: normal;
+    }
+
+    .market-candle-shell {
+      height: 720px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .market-candle-header {
+      min-height: 82px;
+      padding: 17px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-soft);
+      flex: 0 0 auto;
+    }
+
+    .market-candle-header h3 {
+      margin-top: 7px;
+      font-family: "Playfair Display", serif;
+      font-size: 1.4rem;
+    }
+
+    .market-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .market-interval {
+      min-height: 38px;
+      padding: 0 34px 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--white);
+      background: var(--panel-strong);
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .market-candlestick-widget {
+      width: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+    }
+
+    .market-candlestick-widget iframe {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Calendar styling */
+    .impact-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .impact-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: .7rem;
+      font-weight: 700;
+    }
+
+    .impact-key i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .impact-key.high i { background: #d44f4c; }
+    .impact-key.medium i { background: #d8a62f; }
+    .impact-key.low i { background: #8a9992; }
+
+    .calendar-column-guide {
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(199,154,47,.045);
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .calendar-column-guide strong {
+      color: var(--white);
+    }
+
+    /* Dark theme */
+    html[data-theme="dark"] {
+      --bg: #06130f;
+      --bg-soft: #0a1d17;
+      --panel: rgba(11, 31, 24, .88);
+      --panel-strong: #0c211a;
+      --panel-light: rgba(255,255,255,.035);
+      --green: #0e4a38;
+      --green-bright: #2b8062;
+      --gold: #d1a63b;
+      --gold-light: #e6c46b;
+      --white: #f5f6f2;
+      --muted: #91a39b;
+      --danger: #e06b68;
+      --success: #38bd87;
+      --border: rgba(209,166,59,.30);
+      --border-soft: rgba(255,255,255,.09);
+      --shadow: 0 28px 85px rgba(0,0,0,.42);
+    }
+
+    html[data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 85% 5%, rgba(43,128,98,.20), transparent 27%),
+        radial-gradient(circle at 8% 38%, rgba(209,166,59,.07), transparent 25%),
+        linear-gradient(145deg, #0a2119 0%, #06130f 52%, #030b08 100%);
+    }
+
+    html[data-theme="dark"] body::before {
+      background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    }
+
+    html[data-theme="dark"] .site-header {
+      background: rgba(5,18,14,.82);
+      border-bottom-color: rgba(255,255,255,.07);
+    }
+
+    html[data-theme="dark"] .site-header.scrolled {
+      background: rgba(5,18,14,.96);
+    }
+
+    html[data-theme="dark"] .nav-links a {
+      color: #aebdb6;
+    }
+
+    html[data-theme="dark"] .nav-links a:hover,
+    html[data-theme="dark"] .nav-links a.active {
+      color: #fff;
+    }
+
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .hero-summary-card {
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.04), rgba(255,255,255,.012)),
+        var(--panel);
+    }
+
+    html[data-theme="dark"] .theme-toggle,
+    html[data-theme="dark"] .symbol-category,
+    html[data-theme="dark"] .hero-summary-grid div {
+      background: rgba(255,255,255,.035);
+    }
+
+    html[data-theme="dark"] .vip-card {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(209,166,59,.13), transparent 34%),
+        linear-gradient(135deg, #143b2e, #091a14 58%, #050e0b);
+    }
+
+    html[data-theme="dark"] .membership {
+      background: rgba(2,10,7,.48);
+    }
+
+    html[data-theme="dark"] footer {
+      background: rgba(2,9,7,.60);
+    }
+
+    html[data-theme="dark"] .nav-links {
+      background: rgba(5,18,14,.98);
+    }
+
+    @media (max-width: 980px) {
+      .market-candles-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .symbol-selector {
+        height: auto;
+      }
+
+      .symbol-list {
+        max-height: 320px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .theme-toggle #themeToggleText {
+        display: none;
+      }
+
+      .market-candle-shell {
+        height: 600px;
+      }
+
+      .market-candle-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .market-header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .calendar-widget-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+  
+    .language-toggle {
+      min-height: 43px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      color: var(--white);
+      background: rgba(255,255,255,.48);
+      font-size: .78rem;
+      font-weight: 800;
+      transition: .25s ease;
+      white-space: nowrap;
+    }
+
+    .language-toggle:hover {
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    html[data-theme="dark"] .language-toggle {
+      background: rgba(255,255,255,.035);
+    }
+
+    html[lang="my"] body {
+      font-family: "Noto Sans Myanmar", "Pyidaungsu", "Myanmar Text", Arial, sans-serif;
+    }
+
+    html[lang="my"] h1,
+    html[lang="my"] h2,
+    html[lang="my"] h3,
+    html[lang="my"] h4,
+    html[lang="my"] .brand-name {
+      font-family: "Noto Sans Myanmar", "Pyidaungsu", "Myanmar Text", Arial, sans-serif;
+      letter-spacing: 0;
+      line-height: 1.35;
+    }
+
+    html[lang="my"] .nav-links {
+      gap: 16px;
+    }
+
+    html[lang="my"] .nav-links a {
+      font-size: .76rem;
+    }
+
+    html[lang="my"] .eyebrow {
+      letter-spacing: .05em;
+    }
+
+    @media (max-width: 720px) {
+      .language-toggle {
+        min-width: 48px;
+        padding: 0 10px;
+      }
+    }
+
+  
+    /* Left-side click-to-open categories */
+    .nav-links {
+      display: none !important;
+    }
+
+    .category-sidebar {
+      position: absolute;
+      top: 112px;
+      left: max(22px, calc((100vw - var(--container)) / 2));
+      width: 248px;
+      z-index: 70;
+    }
+
+    .category-sidebar-card {
+      padding: 19px;
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.95), rgba(247,246,242,.86)),
+        var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    html[data-theme="dark"] .category-sidebar-card {
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.015)),
+        var(--panel);
+    }
+
+    .sidebar-title-row {
+      position: relative;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .sidebar-kicker {
+      display: block;
+      color: var(--gold);
+      font-size: .65rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-title-row h2 {
+      margin-top: 4px;
+      font-family: "Playfair Display", serif;
+      font-size: 1.38rem;
+    }
+
+    .sidebar-close {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      color: var(--white);
+      background: transparent;
+      font-size: 1.25rem;
+    }
+
+    .category-nav {
+      margin-top: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .category-home,
+    .category-button {
+      width: 100%;
+      min-height: 47px;
+      padding: 0 11px;
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      color: var(--white);
+      background: transparent;
+      text-align: left;
+      font-size: .78rem;
+      font-weight: 750;
+      transition: .2s ease;
+    }
+
+    .category-home {
+      grid-template-columns: 28px 1fr;
+    }
+
+    .category-home:hover,
+    .category-home.active,
+    .category-button:hover,
+    .category-group.open .category-button {
+      color: var(--gold);
+      border-color: var(--border);
+      background: rgba(199,154,47,.08);
+    }
+
+    .category-icon {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: .73rem;
+    }
+
+    .category-arrow {
+      transition: transform .22s ease;
+    }
+
+    .category-group.open .category-arrow {
+      transform: rotate(180deg);
+    }
+
+    .category-submenu {
+      max-height: 0;
+      margin-left: 38px;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height .28s ease, opacity .2s ease, padding .2s ease;
+    }
+
+    .category-group.open .category-submenu {
+      max-height: 220px;
+      padding: 7px 0 9px;
+      opacity: 1;
+    }
+
+    .category-submenu a {
+      display: block;
+      padding: 8px 10px 8px 14px;
+      border-left: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-size: .72rem;
+      transition: .2s ease;
+    }
+
+    .category-submenu a:hover,
+    .category-submenu a.active {
+      padding-left: 19px;
+      color: var(--gold);
+      border-left-color: var(--gold);
+    }
+
+    .sidebar-my {
+      display: none;
+    }
+
+    html[lang="my"] .sidebar-en {
+      display: none;
+    }
+
+    html[lang="my"] .sidebar-my {
+      display: inline;
+    }
+
+    html[lang="my"] h2.sidebar-my {
+      display: block;
+    }
+
+    /* Sidebar is part of the top page layout and does not follow scrolling. */
+    .hero .container {
+      padding-left: 280px;
+    }
+
+    .category-overlay {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .category-sidebar {
+        width: 220px;
+      }
+
+      .hero .container {
+        padding-left: 242px;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .nav-actions .menu-btn {
+        display: grid;
+      }
+
+      .category-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: min(320px, 88vw);
+        height: 100vh;
+        padding: 18px;
+        z-index: 1500;
+        background: var(--bg);
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform .28s ease;
+      }
+
+      .category-sidebar.open {
+        transform: translateX(0);
+      }
+
+      .category-sidebar-card {
+        min-height: calc(100vh - 36px);
+      }
+
+      .sidebar-close {
+        display: grid;
+        place-items: center;
+      }
+
+      .category-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1490;
+        background: rgba(0,0,0,.48);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease;
+      }
+
+      .category-overlay.open {
+        display: block;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .hero .container {
+        padding-left: 0;
+      }
+    }
+
+  
+    /* Aurex Edge trading dashboard layout */
+    :root {
+      --sidebar-width: var(--sidebar-expanded-width);
+      --topbar-height: 72px;
+    }
+
+    body {
+      background: var(--bg);
+    }
+
+    .site-header {
+      left: var(--sidebar-width);
+      width: calc(100% - var(--sidebar-width));
+      height: var(--topbar-height);
+      background: rgba(250,249,246,.94);
+    }
+
+    html[data-theme="dark"] .site-header {
+      background: rgba(7,17,14,.96);
+    }
+
+    .dashboard-topbar {
+      width: 100%;
+      height: 100%;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: none;
+    }
+
+    .dashboard-menu-button {
+      display: none;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      color: var(--white);
+      background: transparent;
+    }
+
+    .dashboard-sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-width);
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255,255,255,.075);
+      background: #08110f;
+      color: #f3f4f1;
+      overflow-y: auto;
+    }
+
+    .dashboard-brand {
+      min-height: var(--topbar-height);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid rgba(255,255,255,.075);
+    }
+
+    .dashboard-brand .brand-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      background: linear-gradient(145deg, #143d31, #081811);
+      color: var(--gold-light);
+    }
+
+    .dashboard-brand strong {
+      display: block;
+      font-family: "Playfair Display", serif;
+      font-size: 1.02rem;
+    }
+
+    .dashboard-brand strong span {
+      color: var(--gold-light);
+    }
+
+    .dashboard-brand small {
+      display: block;
+      margin-top: 2px;
+      color: #73857d;
+      font-size: .62rem;
+    }
+
+    .dashboard-close {
+      display: none;
+      margin-left: auto;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 8px;
+      color: #fff;
+      background: transparent;
+      font-size: 1.15rem;
+    }
+
+    .dashboard-nav {
+      flex: 1;
+      padding: 18px 12px;
+    }
+
+    .dashboard-group {
+      margin-bottom: 22px;
+    }
+
+    .dashboard-group-title {
+      display: block;
+      padding: 0 10px 7px;
+      color: #52635c;
+      font-size: .59rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .dashboard-link {
+      min-height: 42px;
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: 27px 1fr;
+      align-items: center;
+      gap: 8px;
+      border-left: 2px solid transparent;
+      border-radius: 7px;
+      color: #81928b;
+      font-size: .76rem;
+      font-weight: 650;
+      transition: .18s ease;
+    }
+
+    .dashboard-link:hover {
+      color: #d7dfdb;
+      background: rgba(255,255,255,.035);
+    }
+
+    .dashboard-link.active {
+      color: var(--gold-light);
+      border-left-color: var(--gold);
+      background: linear-gradient(90deg, rgba(199,154,47,.16), rgba(199,154,47,.035));
+    }
+
+    .dashboard-icon {
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      color: inherit;
+      font-size: .7rem;
+    }
+
+    .dashboard-sidebar-footer {
+      min-height: 58px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-top: 1px solid rgba(255,255,255,.075);
+      color: #687a72;
+      font-size: .64rem;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #32c787;
+      box-shadow: 0 0 0 5px rgba(50,199,135,.08);
+    }
+
+    .dashboard-main {
+      margin-left: var(--sidebar-width);
+      padding-top: var(--topbar-height);
+      min-height: 100vh;
+    }
+
+    .dashboard-page-heading {
+      min-height: 92px;
+      padding: 20px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg);
+    }
+
+    .dashboard-page-kicker {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--gold);
+      font-size: .63rem;
+      font-weight: 800;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .dashboard-page-heading h1 {
+      font-size: 1.55rem;
+      font-family: "DM Sans", sans-serif;
+      letter-spacing: -.025em;
+    }
+
+    .dashboard-page-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dashboard-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--success);
+      font-size: .7rem;
+      font-weight: 800;
+    }
+
+    .dashboard-live i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .dashboard-time {
+      color: var(--muted);
+      font-size: .72rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Only the selected dashboard page is visible. */
+    .dashboard-main > section,
+    .dashboard-main > .ticker-wrap {
+      display: none;
+    }
+
+    .dashboard-main > section.dashboard-active,
+    .dashboard-main > .ticker-wrap.dashboard-active {
+      display: block;
+    }
+
+    .dashboard-main > section {
+      padding-top: 38px;
+      padding-bottom: 60px;
+    }
+
+    .dashboard-main .hero {
+      min-height: auto;
+      padding-top: 42px;
+    }
+
+    .dashboard-main .hero .container {
+      padding-left: 0 !important;
+    }
+
+    .dashboard-main .hero-grid {
+      grid-template-columns: minmax(0,.86fr) minmax(480px,1.14fr);
+    }
+
+    .dashboard-main .section-header {
+      margin-bottom: 24px;
+    }
+
+    .dashboard-main footer {
+      display: none;
+    }
+
+    .dashboard-main footer.dashboard-active {
+      display: block;
+    }
+
+    .dashboard-overlay {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      :root {
+        --sidebar-width: 0px;
+      }
+
+      .site-header {
+        left: 0;
+        width: 100%;
+      }
+
+      .dashboard-topbar {
+        justify-content: space-between;
+        padding: 0 16px;
+      }
+
+      .dashboard-menu-button {
+        display: grid;
+      }
+
+      .topbar-brand {
+        display: flex;
+        margin-right: auto;
+      }
+
+      .dashboard-sidebar {
+        width: min(270px, 86vw);
+        transform: translateX(-103%);
+        transition: transform .25s ease;
+      }
+
+      .dashboard-sidebar.open {
+        transform: translateX(0);
+      }
+
+      .dashboard-close {
+        display: grid;
+        place-items: center;
+      }
+
+      .dashboard-main {
+        margin-left: 0;
+      }
+
+      .dashboard-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1190;
+        background: rgba(0,0,0,.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease;
+      }
+
+      .dashboard-overlay.open {
+        display: block;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .dashboard-page-heading {
+        padding: 18px;
+      }
+
+      .dashboard-main .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  
+    .category-sidebar,
+    .category-overlay {
+      display: none !important;
+    }
+
+  
+    /* Theme-aware and collapsible dashboard sidebar */
+    :root {
+      --sidebar-expanded-width: 236px;
+      --sidebar-collapsed-width: 72px;
+      --sidebar-width: var(--sidebar-expanded-width);
+      --sidebar-bg: #fbfaf7;
+      --sidebar-border: rgba(8, 59, 46, .10);
+      --sidebar-text: #51665d;
+      --sidebar-text-strong: #133d31;
+      --sidebar-muted: #8a9992;
+      --sidebar-hover: rgba(8, 59, 46, .055);
+      --sidebar-active-bg: linear-gradient(90deg, rgba(199,154,47,.17), rgba(199,154,47,.045));
+      --sidebar-icon-border: rgba(8, 59, 46, .10);
+    }
+
+    html[data-theme="dark"] {
+      --sidebar-bg: #08110f;
+      --sidebar-border: rgba(255,255,255,.075);
+      --sidebar-text: #81928b;
+      --sidebar-text-strong: #f2f4f1;
+      --sidebar-muted: #52635c;
+      --sidebar-hover: rgba(255,255,255,.035);
+      --sidebar-active-bg: linear-gradient(90deg, rgba(199,154,47,.16), rgba(199,154,47,.035));
+      --sidebar-icon-border: rgba(255,255,255,.08);
+    }
+
+    html.sidebar-collapsed {
+      --sidebar-width: var(--sidebar-collapsed-width);
+    }
+
+    .dashboard-sidebar {
+      width: var(--sidebar-width);
+      border-right-color: var(--sidebar-border);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text-strong);
+      transition: width .26s ease, background-color .25s ease, border-color .25s ease;
+      overflow-x: hidden;
+    }
+
+    .dashboard-brand {
+      padding: 0 16px;
+      border-bottom-color: var(--sidebar-border);
+      transition: padding .26s ease;
+    }
+
+    .dashboard-brand .brand-mark {
+      flex: 0 0 auto;
+      border-color: var(--border);
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.5), transparent 30%),
+        linear-gradient(145deg, #ffffff, #efede5);
+      color: var(--gold);
+      transition: .25s ease;
+    }
+
+    html[data-theme="dark"] .dashboard-brand .brand-mark {
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255,255,255,.10), transparent 30%),
+        linear-gradient(145deg, #143d31, #081811);
+      color: var(--gold-light);
+    }
+
+    .dashboard-brand > div:nth-child(2) {
+      min-width: 0;
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity .16s ease, width .26s ease;
+    }
+
+    .dashboard-brand strong {
+      color: var(--sidebar-text-strong);
+    }
+
+    .dashboard-brand small {
+      color: var(--sidebar-muted);
+    }
+
+    .sidebar-collapse-button {
+      margin-left: auto;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--sidebar-border);
+      border-radius: 8px;
+      color: var(--sidebar-text);
+      background: var(--sidebar-hover);
+      font-size: 1.25rem;
+      line-height: 1;
+      transition: transform .25s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .sidebar-collapse-button:hover {
+      color: var(--gold);
+      border-color: var(--border);
+    }
+
+    .dashboard-group-title {
+      color: var(--sidebar-muted);
+      white-space: nowrap;
+      transition: opacity .15s ease;
+    }
+
+    .dashboard-link {
+      color: var(--sidebar-text);
+      white-space: nowrap;
+      transition:
+        color .18s ease,
+        background .18s ease,
+        padding .26s ease,
+        grid-template-columns .26s ease;
+    }
+
+    .dashboard-link:hover {
+      color: var(--sidebar-text-strong);
+      background: var(--sidebar-hover);
+    }
+
+    .dashboard-link.active {
+      color: var(--gold);
+      background: var(--sidebar-active-bg);
+    }
+
+    .dashboard-icon {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    html.sidebar-collapsed .dashboard-brand {
+      padding: 0 17px;
+      justify-content: center;
+    }
+
+    html.sidebar-collapsed .dashboard-brand > div:nth-child(2),
+    html.sidebar-collapsed .dashboard-group-title,
+    html.sidebar-collapsed .dashboard-link > span:not(.dashboard-icon),
+    html.sidebar-collapsed .dashboard-sidebar-footer > span:not(.status-dot) {
+      width: 0;
+      max-width: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    html.sidebar-collapsed .dashboard-brand .brand-mark {
+      width: 38px;
+      height: 38px;
+    }
+
+    html.sidebar-collapsed .sidebar-collapse-button {
+      position: absolute;
+      top: 55px;
+      left: 50%;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      transform: translateX(-50%) rotate(180deg);
+      border-radius: 50%;
+      background: var(--sidebar-bg);
+      font-size: .95rem;
+    }
+
+    html.sidebar-collapsed .dashboard-nav {
+      padding: 34px 9px 14px;
+    }
+
+    html.sidebar-collapsed .dashboard-group {
+      margin-bottom: 13px;
+    }
+
+    html.sidebar-collapsed .dashboard-link {
+      min-height: 44px;
+      padding: 0;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      border-left-width: 0;
+      border-radius: 9px;
+    }
+
+    html.sidebar-collapsed .dashboard-link.active {
+      box-shadow: inset 2px 0 0 var(--gold);
+    }
+
+    html.sidebar-collapsed .dashboard-icon {
+      width: 32px;
+      height: 32px;
+      border-color: var(--sidebar-icon-border);
+      background: var(--sidebar-hover);
+    }
+
+    html.sidebar-collapsed .dashboard-sidebar-footer {
+      justify-content: center;
+      padding: 0;
+    }
+
+    html.sidebar-collapsed .status-dot {
+      margin: 0;
+    }
+
+    .site-header,
+    .dashboard-main {
+      transition: left .26s ease, width .26s ease, margin-left .26s ease;
+    }
+
+    /* Custom tooltips for minimized icons */
+    html.sidebar-collapsed .dashboard-link::after {
+      content: attr(title);
+      position: fixed;
+      left: calc(var(--sidebar-collapsed-width) + 10px);
+      z-index: 1800;
+      padding: 8px 11px;
+      border: 1px solid var(--sidebar-border);
+      border-radius: 8px;
+      color: var(--sidebar-text-strong);
+      background: var(--sidebar-bg);
+      box-shadow: 0 10px 30px rgba(0,0,0,.16);
+      font-size: .7rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateX(-5px);
+      pointer-events: none;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+
+    html.sidebar-collapsed .dashboard-link:hover::after {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    @media (max-width: 980px) {
+      html.sidebar-collapsed {
+        --sidebar-width: 0px;
+      }
+
+      .sidebar-collapse-button {
+        display: none;
+      }
+
+      .dashboard-sidebar {
+        width: min(270px, 86vw);
+      }
+
+      html.sidebar-collapsed .dashboard-brand > div:nth-child(2),
+      html.sidebar-collapsed .dashboard-group-title,
+      html.sidebar-collapsed .dashboard-link > span:not(.dashboard-icon),
+      html.sidebar-collapsed .dashboard-sidebar-footer > span:not(.status-dot) {
+        width: auto;
+        max-width: none;
+        overflow: visible;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      html.sidebar-collapsed .dashboard-nav {
+        padding: 18px 12px;
+      }
+
+      html.sidebar-collapsed .dashboard-link {
+        padding: 0 10px;
+        grid-template-columns: 27px 1fr;
+        justify-items: stretch;
+      }
+
+      html.sidebar-collapsed .dashboard-icon {
+        width: 25px;
+        height: 25px;
+        border-color: transparent;
+        background: transparent;
+      }
+
+      html.sidebar-collapsed .dashboard-sidebar-footer {
+        justify-content: flex-start;
+        padding: 0 18px;
+      }
+
+      html.sidebar-collapsed .dashboard-link::after {
+        display: none;
+      }
+    }
+
+  
+    /* Open Live Account */
+    .account-lang-my {
+      display: none;
+    }
+
+    html[lang="my"] .account-lang-en {
+      display: none !important;
+    }
+
+    html[lang="my"] .account-lang-my {
+      display: inline;
+    }
+
+    html[lang="my"] p.account-lang-my {
+      display: block;
+    }
+
+    .account-opening-section .container {
+      max-width: 1260px;
+    }
+
+    .account-hero {
+      padding: 38px;
+      display: grid;
+      grid-template-columns: minmax(0, .82fr) minmax(480px, 1.18fr);
+      gap: 34px;
+      align-items: center;
+    }
+
+    .account-hero-copy h2 {
+      max-width: 650px;
+      margin-bottom: 15px;
+      font-size: clamp(2.35rem, 4vw, 4.4rem);
+    }
+
+    .account-hero-copy > p {
+      color: var(--muted);
+      max-width: 650px;
+    }
+
+    .account-requirements {
+      margin: 25px 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    .account-requirements > div {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 39px 1fr;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .requirement-number {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: .7rem;
+      font-weight: 800;
+    }
+
+    .account-requirements p {
+      color: var(--white);
+      font-size: .78rem;
+    }
+
+    .account-open-button {
+      margin-top: 4px;
+    }
+
+    .account-risk-note {
+      margin-top: 13px;
+      color: var(--muted) !important;
+      font-size: .68rem;
+    }
+
+    .account-hero-visual {
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      border-radius: 17px;
+      background: #fff;
+    }
+
+    .guide-image {
+      width: 100%;
+      display: block;
+      cursor: zoom-in;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+
+    .guide-image:hover {
+      transform: scale(1.012);
+      opacity: .96;
+    }
+
+    .account-guide-heading {
+      margin: 60px 0 24px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 25px;
+    }
+
+    .account-guide-heading h2 {
+      font-size: clamp(2rem, 3.2vw, 3.2rem);
+    }
+
+    .account-guide-heading > p {
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .registration-steps {
+      display: grid;
+      gap: 24px;
+    }
+
+    .registration-step {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .registration-step:nth-child(even) {
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+
+    .registration-step:nth-child(even) .registration-step-copy {
+      order: 2;
+    }
+
+    .registration-step:nth-child(even) .guide-image {
+      order: 1;
+    }
+
+    .registration-step-copy {
+      padding: 10px;
+    }
+
+    .step-number {
+      display: inline-flex;
+      margin-bottom: 18px;
+      color: var(--gold);
+      font-family: "Playfair Display", serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+    }
+
+    .registration-step h3 {
+      margin-bottom: 11px;
+      font-family: "Playfair Display", serif;
+      font-size: 1.45rem;
+    }
+
+    .registration-step p {
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .registration-step .guide-image {
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      background: #fff;
+    }
+
+    .account-final-cta {
+      margin-top: 28px;
+      padding: 27px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+    }
+
+    .account-final-cta h3 {
+      margin-bottom: 5px;
+      font-family: "Playfair Display", serif;
+      font-size: 1.55rem;
+    }
+
+    .account-final-cta p {
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .guide-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      padding: 42px;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,.88);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .guide-lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .guide-lightbox img {
+      max-width: min(1400px, 94vw);
+      max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 25px 90px rgba(0,0,0,.55);
+    }
+
+    .guide-lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      width: 43px;
+      height: 43px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(0,0,0,.4);
+      font-size: 1.6rem;
+    }
+
+    @media (max-width: 1000px) {
+      .account-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .registration-step,
+      .registration-step:nth-child(even) {
+        grid-template-columns: 1fr;
+      }
+
+      .registration-step:nth-child(even) .registration-step-copy,
+      .registration-step:nth-child(even) .guide-image {
+        order: initial;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .account-hero {
+        padding: 24px 18px;
+      }
+
+      .account-requirements {
+        grid-template-columns: 1fr;
+      }
+
+      .account-guide-heading,
+      .account-final-cta {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .registration-step {
+        padding: 15px;
+      }
+
+      .guide-lightbox {
+        padding: 14px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="dashboard-topbar navbar">
+      <button class="dashboard-menu-button" id="dashboardMenuButton" type="button" aria-label="Open navigation">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+      <a class="brand topbar-brand" href="#home" aria-label="Aurex Edge home">
+        <div class="brand-mark">AE</div>
+        <div class="brand-name">Aurex <span>Edge</span></div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a class="active" href="#home">Home</a></li>
+        <li><a href="#gold">Gold</a></li>
+        <li><a href="#markets">Markets</a></li>
+        <li><a href="#calendar">Economic Calendar</a></li>
+        <li><a href="#charts">Live Charts</a></li>
+        <li><a href="#analysis">Analysis</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#vip">VIP Channel</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">
+          <span id="languageToggleText">မြန်မာ</span>
+        </button>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">
+          <span class="theme-toggle-icon" id="themeToggleIcon">☾</span>
+          <span id="themeToggleText">Dark</span>
+        </button>
+        <a class="btn btn-gold" href="#vip">Join VIP</a>
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="dashboard-sidebar" id="dashboardSidebar">
+    <div class="dashboard-brand">
+      <div class="brand-mark">AE</div>
+      <div>
+        <strong>Aurex <span>Edge</span></strong>
+        <small data-en="Market Intelligence" data-my="ဈေးကွက်အချက်အလက်">Market Intelligence</small>
+      </div>
+      <button class="sidebar-collapse-button" id="sidebarCollapseButton" type="button" aria-label="Minimize sidebar" title="Minimize sidebar">
+        <span id="sidebarCollapseIcon">‹</span>
+      </button>
+      <button class="dashboard-close" id="dashboardClose" type="button" aria-label="Close navigation">×</button>
+    </div>
+
+    <nav class="dashboard-nav">
+      <div class="dashboard-group">
+        <span class="dashboard-group-title" data-en="Overview" data-my="အနှစ်ချုပ်">Overview</span>
+        <a class="dashboard-link active" href="#home" data-target="home" title="Dashboard">
+          <span class="dashboard-icon">⌂</span>
+          <span data-en="Dashboard" data-my="Dashboard">Dashboard</span>
+        </a>
+      </div>
+
+      <div class="dashboard-group">
+        <span class="dashboard-group-title" data-en="Markets" data-my="ဈေးကွက်များ">Markets</span>
+        <a class="dashboard-link" href="#gold" data-target="gold" title="Gold / XAUUSD">
+          <span class="dashboard-icon">Au</span>
+          <span data-en="Gold / XAUUSD" data-my="ရွှေ / XAUUSD">Gold / XAUUSD</span>
+        </a>
+        <a class="dashboard-link" href="#markets" data-target="markets" title="Forex Markets">
+          <span class="dashboard-icon">↗</span>
+          <span data-en="Forex Markets" data-my="Forex ဈေးကွက်များ">Forex Markets</span>
+        </a>
+      </div>
+
+      <div class="dashboard-group">
+        <span class="dashboard-group-title" data-en="Research" data-my="လေ့လာသုံးသပ်မှု">Research</span>
+        <a class="dashboard-link" href="#calendar" data-target="calendar" title="Economic Calendar">
+          <span class="dashboard-icon">▦</span>
+          <span data-en="Economic Calendar" data-my="စီးပွားရေးပြက္ခဒိန်">Economic Calendar</span>
+        </a>
+        <a class="dashboard-link" href="#analysis" data-target="analysis" title="Technical Analysis">
+          <span class="dashboard-icon">⌁</span>
+          <span data-en="Technical Analysis" data-my="နည်းပညာသုံးသပ်ချက်">Technical Analysis</span>
+        </a>
+      </div>
+
+      <div class="dashboard-group">
+        <span class="dashboard-group-title" data-en="Services" data-my="ဝန်ဆောင်မှုများ">Services</span>
+        <a class="dashboard-link" href="#open-account" data-target="open-account" title="Open Live Account">
+          <span class="dashboard-icon">＋</span>
+          <span class="account-lang-en">Open Live Account</span>
+          <span class="account-lang-my">Live Account ဖွင့်ရန်</span>
+        </a>
+        <a class="dashboard-link" href="#vip" data-target="vip" title="VIP Channel">
+          <span class="dashboard-icon">★</span>
+          <span data-en="VIP Channel" data-my="VIP ချန်နယ်">VIP Channel</span>
+        </a>
+        <a class="dashboard-link" href="#education" data-target="education" title="Education">
+          <span class="dashboard-icon">▷</span>
+          <span data-en="Education" data-my="လေ့လာရေး">Education</span>
+        </a>
+      </div>
+
+      <div class="dashboard-group">
+        <span class="dashboard-group-title" data-en="Company" data-my="ကုမ္ပဏီ">Company</span>
+        <a class="dashboard-link" href="#about" data-target="about" title="About Aurex Edge">
+          <span class="dashboard-icon">i</span>
+          <span data-en="About Aurex Edge" data-my="Aurex Edge အကြောင်း">About Aurex Edge</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="dashboard-sidebar-footer">
+      <span class="status-dot"></span>
+      <span data-en="Market feed connected" data-my="ဈေးကွက်ဒေတာ ချိတ်ဆက်ထားသည်">Market feed connected</span>
+    </div>
+  </aside>
+  <div class="dashboard-overlay" id="dashboardOverlay"></div>
+
+<main class="dashboard-main">
+
+    <div class="dashboard-page-heading">
+      <div>
+        <span class="dashboard-page-kicker" id="dashboardPageKicker">Aurex Edge</span>
+        <h1 id="dashboardPageTitle">Market Dashboard</h1>
+      </div>
+      <div class="dashboard-page-actions">
+        <span class="dashboard-live"><i></i><span data-en="Live" data-my="တိုက်ရိုက်">Live</span></span>
+        <span class="dashboard-time" id="dashboardTime">--:--</span>
+      </div>
+    </div>
+
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">Premium Market Intelligence</div>
+          <h1>Trade with Clarity. <span>Move with an Edge.</span></h1>
+          <p>
+            Track global markets, monitor high-impact events, study real-time charts
+            and access focused XAUUSD analysis through one refined trading workspace.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#markets">
+              Explore Markets
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+            <a class="btn btn-outline" href="#vip">
+              View VIP Access
+            </a>
+          </div>
+
+          <div class="trust-row">
+            <div class="trust-item">
+              <span class="trust-icon">✓</span>
+              Data-focused insights
+            </div>
+            <div class="trust-item">
+              <span class="trust-icon">◈</span>
+              XAUUSD specialization
+            </div>
+            <div class="trust-item">
+              <span class="trust-icon">↗</span>
+              Telegram delivery
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-terminal hero-summary-card card reveal">
+          <div class="hero-summary-glow"></div>
+          <div class="hero-summary-content">
+            <span class="tag">Aurex Edge Market Desk</span>
+            <h3>Gold-focused intelligence with a broader view of global markets.</h3>
+            <p>
+              Use the dedicated Gold workspace for XAUUSD analysis, then move to
+              Markets to monitor currencies, indices and crypto from one clean dashboard.
+            </p>
+
+            <div class="hero-summary-grid">
+              <div>
+                <span>Primary Market</span>
+                <strong>XAUUSD</strong>
+              </div>
+              <div>
+                <span>Chart Source</span>
+                <strong>TradingView</strong>
+              </div>
+              <div>
+                <span>Calendar</span>
+                <strong>Live Events</strong>
+              </div>
+              <div>
+                <span>Timezone</span>
+                <strong>Bangkok</strong>
+              </div>
+            </div>
+
+            <a class="btn btn-gold" href="#gold">
+              Open Gold Workspace
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container ticker-wrap reveal">
+      <div class="ticker card">
+        <div class="ticker-label">Live Markets</div>
+        <div class="ticker-track">
+          <div class="ticker-items" id="tickerItems"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section gold-workspace-section" id="gold">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="eyebrow">Gold Workspace</div>
+            <h2>A dedicated view of<br><span class="text-gold">XAUUSD price action.</span></h2>
+          </div>
+          <p class="section-copy">
+            A large, focused TradingView chart for studying gold without squeezing
+            the chart beside other dashboard components.
+          </p>
+        </div>
+
+        <article class="gold-chart-shell card gold-border reveal">
+          <div class="gold-chart-header">
+            <div class="terminal-symbol">
+              <div class="symbol-badge">Au</div>
+              <div>
+                <strong>XAUUSD · Gold Spot / U.S. Dollar</strong>
+                <p>Interactive TradingView chart</p>
+              </div>
+            </div>
+            <div class="gold-chart-actions">
+              <span class="live-badge"><i></i> Live market</span>
+              <a href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD"
+                 target="_blank"
+                 rel="noopener"
+                 class="btn btn-outline chart-open-btn">
+                Open full chart ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="tradingview-widget-container gold-main-chart" id="goldChartWidget"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section markets-watch-section" id="markets">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="eyebrow">Markets Watch</div>
+            <h2>Monitor the pairs<br><span class="text-gold">that matter to you.</span></h2>
+          </div>
+          <p class="section-copy">
+            Watch major forex pairs, U.S. indices and Bitcoin. Select any instrument
+            to review its current price movement and market information.
+          </p>
+        </div>
+
+        <div class="market-candles-layout">
+          <aside class="symbol-selector card reveal">
+            <div class="symbol-selector-head">
+              <h3>Market Watchlist</h3>
+              <p>Select a symbol to open its candlestick chart</p>
+            </div>
+
+            <div class="symbol-tabs" role="tablist">
+              <button class="symbol-category active" data-category="forex">Forex</button>
+              <button class="symbol-category" data-category="indices">Indices</button>
+              <button class="symbol-category" data-category="crypto">Crypto</button>
+            </div>
+
+            <div class="symbol-list active" data-symbol-list="forex">
+              <button class="symbol-button active" data-symbol="FX:EURUSD" data-name="EURUSD">
+                <span><strong>EURUSD</strong><small>Euro / U.S. Dollar</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="FX:GBPUSD" data-name="GBPUSD">
+                <span><strong>GBPUSD</strong><small>Pound / U.S. Dollar</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="FX:USDJPY" data-name="USDJPY">
+                <span><strong>USDJPY</strong><small>U.S. Dollar / Yen</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="FX:AUDUSD" data-name="AUDUSD">
+                <span><strong>AUDUSD</strong><small>Australian Dollar / U.S. Dollar</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="FX:USDCAD" data-name="USDCAD">
+                <span><strong>USDCAD</strong><small>U.S. Dollar / Canadian Dollar</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="FX:USDCHF" data-name="USDCHF">
+                <span><strong>USDCHF</strong><small>U.S. Dollar / Swiss Franc</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="FX:NZDUSD" data-name="NZDUSD">
+                <span><strong>NZDUSD</strong><small>New Zealand Dollar / U.S. Dollar</small></span><i>↗</i>
+              </button>
+            </div>
+
+            <div class="symbol-list" data-symbol-list="indices">
+              <button class="symbol-button" data-symbol="OANDA:NAS100USD" data-name="NAS100">
+                <span><strong>NAS100</strong><small>Nasdaq 100</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="OANDA:US30USD" data-name="US30">
+                <span><strong>US30</strong><small>Dow Jones 30</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="OANDA:SPX500USD" data-name="SPX500">
+                <span><strong>SPX500</strong><small>S&amp;P 500</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="TVC:DXY" data-name="DXY">
+                <span><strong>DXY</strong><small>U.S. Dollar Index</small></span><i>↗</i>
+              </button>
+            </div>
+
+            <div class="symbol-list" data-symbol-list="crypto">
+              <button class="symbol-button" data-symbol="BITSTAMP:BTCUSD" data-name="BTCUSD">
+                <span><strong>BTCUSD</strong><small>Bitcoin / U.S. Dollar</small></span><i>↗</i>
+              </button>
+              <button class="symbol-button" data-symbol="BITSTAMP:ETHUSD" data-name="ETHUSD">
+                <span><strong>ETHUSD</strong><small>Ethereum / U.S. Dollar</small></span><i>↗</i>
+              </button>
+            </div>
+          </aside>
+
+          <article class="market-candle-shell card gold-border reveal">
+            <div class="market-candle-header">
+              <div>
+                <span class="tag">Interactive Candlestick Chart</span>
+                <h3 id="selectedMarketTitle">EURUSD</h3>
+              </div>
+
+              <div class="market-header-actions">
+                <span class="live-badge"><i></i> Live</span>
+                <select id="marketInterval" class="market-interval" aria-label="Chart timeframe">
+                  <option value="5">5 min</option>
+                  <option value="15" selected>15 min</option>
+                  <option value="60">1 hour</option>
+                  <option value="240">4 hours</option>
+                  <option value="D">1 day</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tradingview-widget-container market-candlestick-widget" id="marketChartWidget"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="calendar">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="eyebrow">Fundamental Calendar</div>
+            <h2>Today’s events.<br><span class="text-gold">Tomorrow’s volatility.</span></h2>
+          </div>
+          <p class="section-copy">
+            Track important economic releases and central-bank events that may affect gold, the U.S. dollar and broader risk sentiment.
+          </p>
+        </div>
+
+        <div class="calendar-card calendar-widget-card card gold-border reveal">
+          <div class="calendar-widget-heading">
+            <div>
+              <strong>Fundamental News Calendar</strong>
+              <p>Filter by impact and currency inside the calendar widget</p>
+            </div>
+
+            <div class="impact-legend" aria-label="Event impact legend">
+              <span class="impact-key high"><i></i> High</span>
+              <span class="impact-key medium"><i></i> Medium</span>
+              <span class="impact-key low"><i></i> Low / No impact</span>
+            </div>
+          </div>
+
+          <div class="calendar-column-guide">
+            <span><strong>Actual</strong> released result</span>
+            <span><strong>Forecast</strong> expected result</span>
+            <span><strong>Previous</strong> prior result</span>
+          </div>
+
+          <div class="tradingview-widget-container economic-calendar-widget" id="economicCalendarWidget"></div>
+
+          <div class="calendar-widget-note">
+            Use the filter controls inside the calendar to show high, medium, or low-impact events
+            and choose the currencies relevant to your trading.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="analysis">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="eyebrow">Technical Analysis</div>
+            <h2>Structure first.<br><span class="text-gold">Execution second.</span></h2>
+          </div>
+          <p class="section-copy">
+            A structured market view built around price action, liquidity,
+            momentum and key reaction zones.
+          </p>
+        </div>
+
+        <div class="analysis-grid">
+          <article class="analysis-summary card gold-border reveal">
+            <span class="tag">XAUUSD Daily Bias</span>
+            <h3>Bullish above 2,405</h3>
+            <p>
+              Price remains supported above the intraday demand zone. Momentum
+              favors continuation while the market holds above the key invalidation level.
+            </p>
+
+            <div class="signal-box">
+              <div class="signal-head">
+                <strong>Illustrative trade framework</strong>
+                <span class="up" style="font-size:.75rem;">Bullish bias</span>
+              </div>
+              <div class="signal">
+                <div><span>Entry Zone</span><strong>2,410–2,414</strong></div>
+                <div><span>Target</span><strong>2,428</strong></div>
+                <div><span>Invalidation</span><strong>2,401</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="analysis-panel card reveal">
+            <div class="card-head" style="padding:0 0 18px;border:0;">
+              <div>
+                <h3>Technical Confluence</h3>
+                <p>Current directional factors</p>
+              </div>
+              <span class="tag">4H</span>
+            </div>
+
+            <div class="levels">
+              <div class="level-row">
+                <span>Trend Strength</span>
+                <div class="level-track"><i style="width:78%"></i></div>
+                <strong>Strong</strong>
+              </div>
+              <div class="level-row">
+                <span>Momentum</span>
+                <div class="level-track"><i style="width:67%"></i></div>
+                <strong>Bullish</strong>
+              </div>
+              <div class="level-row">
+                <span>Volatility</span>
+                <div class="level-track"><i style="width:58%"></i></div>
+                <strong>Moderate</strong>
+              </div>
+              <div class="level-row">
+                <span>Buyer Control</span>
+                <div class="level-track"><i style="width:72%"></i></div>
+                <strong>72%</strong>
+              </div>
+            </div>
+
+            <div class="indicator-grid">
+              <div class="indicator"><span>RSI (14)</span><strong>61.4</strong></div>
+              <div class="indicator"><span>EMA 50</span><strong class="up">Above</strong></div>
+              <div class="indicator"><span>ATR</span><strong>18.7</strong></div>
+              <div class="indicator"><span>Session</span><strong>London</strong></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="eyebrow">Analyst Insights</div>
+            <h2>Context behind<br><span class="text-gold">the price movement.</span></h2>
+          </div>
+          <a class="btn btn-outline" href="#">View All Insights</a>
+        </div>
+
+        <div class="insights-grid">
+          <article class="insight-card card reveal">
+            <div class="insight-meta">
+              <span class="tag">Gold</span>
+              <time>8 min read</time>
+            </div>
+            <h3>Why real yields still matter for XAUUSD</h3>
+            <p>
+              Understanding the relationship between inflation-adjusted yields,
+              dollar demand and gold valuation.
+            </p>
+            <a class="read-more" href="#">Read analysis <span>→</span></a>
+          </article>
+
+          <article class="insight-card card reveal">
+            <div class="insight-meta">
+              <span class="tag">Macro</span>
+              <time>6 min read</time>
+            </div>
+            <h3>How CPI surprises can reshape intraday gold structure</h3>
+            <p>
+              A practical framework for preparing before inflation data and
+              avoiding emotional entries after the release.
+            </p>
+            <a class="read-more" href="#">Read analysis <span>→</span></a>
+          </article>
+
+          <article class="insight-card card reveal">
+            <div class="insight-meta">
+              <span class="tag">Strategy</span>
+              <time>5 min read</time>
+            </div>
+            <h3>Liquidity sweeps versus genuine breakouts</h3>
+            <p>
+              Learn to recognize failed expansion, displacement and confirmation
+              before committing risk.
+            </p>
+            <a class="read-more" href="#">Read analysis <span>→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section account-opening-section" id="open-account">
+      <div class="container">
+        <div class="account-hero card gold-border">
+          <div class="account-hero-copy">
+            <div class="eyebrow">
+              <span class="account-lang-en">Account Registration</span>
+              <span class="account-lang-my">Account ဖွင့်ခြင်း</span>
+            </div>
+
+            <h2>
+              <span class="account-lang-en">Open your live trading account.</span>
+              <span class="account-lang-my">Live Trading Account ကို ဖွင့်ပါ။</span>
+            </h2>
+
+            <p class="account-lang-en">
+              Follow the illustrated registration guide below. Prepare your identification
+              document, email address and phone number before starting.
+            </p>
+            <p class="account-lang-my">
+              အောက်ပါပုံများအတိုင်း အဆင့်ဆင့် လိုက်နာပြီး Account ဖွင့်နိုင်ပါသည်။
+              စတင်မဖွင့်မီ မှတ်ပုံတင်၊ ယာဉ်မောင်းလိုင်စင် သို့မဟုတ် Passport၊ Email နှင့်
+              ဖုန်းနံပါတ်ကို ပြင်ဆင်ထားပါ။
+            </p>
+
+            <div class="account-requirements">
+              <div>
+                <span class="requirement-number">01</span>
+                <p class="account-lang-en">Myanmar ID, driver licence, or passport</p>
+                <p class="account-lang-my">မြန်မာမှတ်ပုံတင်၊ ယာဉ်မောင်းလိုင်စင် သို့မဟုတ် Passport</p>
+              </div>
+              <div>
+                <span class="requirement-number">02</span>
+                <p class="account-lang-en">Active email address and phone number</p>
+                <p class="account-lang-my">အသုံးပြုနေသော Email နှင့် ဖုန်းနံပါတ်</p>
+              </div>
+            </div>
+
+            <a class="btn btn-gold account-open-button"
+               href="https://plusiaa.com/whdgv7hlv"
+               target="_blank"
+               rel="noopener noreferrer">
+              <span class="account-lang-en">Open Live Account</span>
+              <span class="account-lang-my">Live Account ဖွင့်ရန်</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <p class="account-risk-note">
+              <span class="account-lang-en">
+                CFDs and leveraged trading involve significant risk. Complete the application
+                using accurate personal and financial information.
+              </span>
+              <span class="account-lang-my">
+                CFD နှင့် leverage ပါသော trading တွင် အန္တရာယ်မြင့်မားနိုင်ပါသည်။
+                ကိုယ်ရေးနှင့် ငွေကြေးဆိုင်ရာ အချက်အလက်များကို မှန်ကန်စွာ ဖြည့်ပါ။
+              </span>
+            </p>
+          </div>
+
+          <div class="account-hero-visual">
+            <img src="assets/kvb-requirements.jpg"
+                 alt="Documents required to open a KVB account"
+                 class="guide-image"
+                 data-guide-image>
+          </div>
+        </div>
+
+        <div class="account-guide-heading">
+          <div>
+            <div class="eyebrow">
+              <span class="account-lang-en">Step-by-Step Guide</span>
+              <span class="account-lang-my">အဆင့်ဆင့် လမ်းညွှန်ချက်</span>
+            </div>
+            <h2>
+              <span class="account-lang-en">How to complete your registration</span>
+              <span class="account-lang-my">Account ဖွင့်ရန် လုပ်ဆောင်ပုံ</span>
+            </h2>
+          </div>
+          <p>
+            <span class="account-lang-en">Click any image to enlarge it.</span>
+            <span class="account-lang-my">ပုံကို အကြီးချဲ့ကြည့်ရန် ပုံပေါ်ကို နှိပ်ပါ။</span>
+          </p>
+        </div>
+
+        <div class="registration-steps">
+          <article class="registration-step card">
+            <div class="registration-step-copy">
+              <span class="step-number">01</span>
+              <h3>
+                <span class="account-lang-en">Verify your email</span>
+                <span class="account-lang-my">Email ကို အတည်ပြုပါ</span>
+              </h3>
+              <p class="account-lang-en">
+                Select Myanmar, enter your email, request the verification code,
+                enter the code from your inbox, accept the agreements and press Next.
+              </p>
+              <p class="account-lang-my">
+                Country တွင် Myanmar ကိုရွေးပါ။ Email ထည့်ပြီး verification code ရယူပါ။
+                Email ထဲမှ code ကို ဖြည့်ပါ။ သဘောတူညီချက်များကို အမှန်ခြစ်ပြီး Next ကိုနှိပ်ပါ။
+              </p>
+            </div>
+            <img src="assets/kvb-step-1.jpg" alt="Step 1 email verification"
+                 class="guide-image" data-guide-image>
+          </article>
+
+          <article class="registration-step card">
+            <div class="registration-step-copy">
+              <span class="step-number">02</span>
+              <h3>
+                <span class="account-lang-en">Create your sign-in password</span>
+                <span class="account-lang-my">Sign-in password သတ်မှတ်ပါ</span>
+              </h3>
+              <p class="account-lang-en">
+                Create and repeat your sign-in password. Follow the password requirements
+                shown on the registration page, then press Done.
+              </p>
+              <p class="account-lang-my">
+                Sign-in password ကို သတ်မှတ်ပြီး ထပ်မံရိုက်ထည့်ပါ။ စာမျက်နှာတွင်ဖော်ပြထားသော
+                password စည်းမျဉ်းများကို လိုက်နာပြီး Done ကိုနှိပ်ပါ။
+              </p>
+            </div>
+            <img src="assets/kvb-step-2.jpg" alt="Step 2 create sign-in password"
+                 class="guide-image" data-guide-image>
+          </article>
+
+          <article class="registration-step card">
+            <div class="registration-step-copy">
+              <span class="step-number">03</span>
+              <h3>
+                <span class="account-lang-en">Complete your profile information</span>
+                <span class="account-lang-my">ကိုယ်ရေးအချက်အလက် ဖြည့်ပါ</span>
+              </h3>
+              <p class="account-lang-en">
+                Confirm your email and phone number, then answer the employment,
+                income, expected-deposit and trading-experience questions truthfully.
+              </p>
+              <p class="account-lang-my">
+                Email နှင့် ဖုန်းနံပါတ်ကို စစ်ဆေးပါ။ အလုပ်အကိုင်၊ ဝင်ငွေ၊ ထည့်သွင်းရန်
+                မျှော်မှန်းငွေနှင့် trading အတွေ့အကြုံမေးခွန်းများကို မှန်ကန်စွာ ဖြည့်ပါ။
+              </p>
+            </div>
+            <img src="assets/kvb-step-3.jpg" alt="Step 3 profile information"
+                 class="guide-image" data-guide-image>
+          </article>
+
+          <article class="registration-step card">
+            <div class="registration-step-copy">
+              <span class="step-number">04</span>
+              <h3>
+                <span class="account-lang-en">Verify your identity</span>
+                <span class="account-lang-my">အထောက်အထား အတည်ပြုပါ</span>
+              </h3>
+              <p class="account-lang-en">
+                Upload a clear image of your ID, driver licence or passport first page.
+                Enter your English name, identification number and date of birth.
+              </p>
+              <p class="account-lang-my">
+                မှတ်ပုံတင်၊ ယာဉ်မောင်းလိုင်စင် သို့မဟုတ် Passport ပထမစာမျက်နှာကို
+                ကြည်လင်စွာ upload လုပ်ပါ။ အင်္ဂလိပ်အမည်၊ အထောက်အထားနံပါတ်နှင့်
+                မွေးသက္ကရာဇ်ကို ဖြည့်ပါ။
+              </p>
+            </div>
+            <img src="assets/kvb-step-4.jpg" alt="Step 4 identity verification"
+                 class="guide-image" data-guide-image>
+          </article>
+
+          <article class="registration-step card">
+            <div class="registration-step-copy">
+              <span class="step-number">05</span>
+              <h3>
+                <span class="account-lang-en">Set up the trading account</span>
+                <span class="account-lang-my">Trading Account ကို သတ်မှတ်ပါ</span>
+              </h3>
+              <p class="account-lang-en">
+                Review the platform, account type, currency and leverage selections.
+                Create the trading password, read the declarations and press Done.
+              </p>
+              <p class="account-lang-my">
+                Platform၊ Account Type၊ Currency နှင့် Leverage ရွေးချယ်မှုများကို
+                စစ်ဆေးပါ။ Trading password သတ်မှတ်ပြီး ကြေညာချက်များကို ဖတ်ကာ
+                Done ကိုနှိပ်ပါ။
+              </p>
+            </div>
+            <img src="assets/kvb-step-5.jpg" alt="Step 5 trading account setup"
+                 class="guide-image" data-guide-image>
+          </article>
+        </div>
+
+        <div class="account-final-cta card gold-border">
+          <div>
+            <h3>
+              <span class="account-lang-en">Ready to begin?</span>
+              <span class="account-lang-my">စတင်ဖွင့်ရန် အဆင်သင့်ဖြစ်ပြီလား။</span>
+            </h3>
+            <p>
+              <span class="account-lang-en">Use the official registration link below and follow the guide above.</span>
+              <span class="account-lang-my">အောက်ပါ registration link ကိုဖွင့်ပြီး အထက်ပါလမ်းညွှန်ချက်အတိုင်း လုပ်ဆောင်ပါ။</span>
+            </p>
+          </div>
+          <a class="btn btn-gold"
+             href="https://plusiaa.com/whdgv7hlv"
+             target="_blank"
+             rel="noopener noreferrer">
+            <span class="account-lang-en">Open Live Account</span>
+            <span class="account-lang-my">Live Account ဖွင့်ရန်</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="guide-lightbox" id="guideLightbox" aria-hidden="true">
+      <button class="guide-lightbox-close" id="guideLightboxClose"
+              type="button" aria-label="Close image">×</button>
+      <img id="guideLightboxImage" src="" alt="Enlarged registration guide">
+    </div>
+
+
+    <section class="section" id="vip">
+      <div class="container">
+        <div class="vip-wrap reveal">
+          <div class="vip-card">
+            <div class="vip-copy">
+              <div class="eyebrow">Aurex Edge VIP</div>
+              <h2>Serious market guidance, delivered directly on Telegram.</h2>
+              <p>
+                Join a focused trading community built for traders who value
+                quality over noise, disciplined risk and transparent market reasoning.
+              </p>
+
+              <div class="vip-features">
+                <div class="vip-feature"><i>✓</i> XAUUSD trade ideas</div>
+                <div class="vip-feature"><i>✓</i> Entry and invalidation levels</div>
+                <div class="vip-feature"><i>✓</i> Market preparation notes</div>
+                <div class="vip-feature"><i>✓</i> News-event guidance</div>
+              </div>
+
+              <a class="btn btn-gold" href="https://t.me/aurexedge" target="_blank" rel="noopener">
+                Open Telegram Channel
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 3L9.5 14.5M21 3l-7.5 18-4-6.5L3 10.5 21 3z"/>
+                </svg>
+              </a>
+            </div>
+
+            <div class="membership">
+              <div class="membership-top">
+                <div>
+                  <span class="tag">Most Popular</span>
+                  <h3 style="margin-top:12px;">VIP Membership</h3>
+                </div>
+                <div class="price">
+                  <strong>$49</strong>
+                  <span>/ month</span>
+                </div>
+              </div>
+
+              <div class="membership-list">
+                <div>Premium Telegram access</div>
+                <div>Structured technical analysis</div>
+                <div>Trade management updates</div>
+                <div>Weekly market outlook</div>
+                <div>Educational breakdowns</div>
+              </div>
+
+              <a class="btn btn-gold" href="https://t.me/aurexedge" target="_blank" rel="noopener">
+                Join Aurex Edge VIP
+              </a>
+              <p class="disclaimer">Trading involves risk. Past performance does not guarantee future results.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="education">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="eyebrow">Trading Education</div>
+            <h2>Build skill.<br><span class="text-gold">Not dependency.</span></h2>
+          </div>
+          <p class="section-copy">
+            Clear lessons for developing market awareness, technical skill and
+            responsible risk management.
+          </p>
+        </div>
+
+        <div class="education-grid">
+          <article class="education-card card reveal">
+            <div class="edu-icon">01</div>
+            <h3>Market Structure</h3>
+            <p>Learn swings, trends, breaks of structure and directional context.</p>
+          </article>
+          <article class="education-card card reveal">
+            <div class="edu-icon">02</div>
+            <h3>Risk Management</h3>
+            <p>Build consistent position sizing, invalidation and loss-control habits.</p>
+          </article>
+          <article class="education-card card reveal">
+            <div class="edu-icon">03</div>
+            <h3>Economic News</h3>
+            <p>Understand how inflation, rates and labor data affect XAUUSD.</p>
+          </article>
+          <article class="education-card card reveal">
+            <div class="edu-icon">04</div>
+            <h3>Trading Psychology</h3>
+            <p>Reduce impulsive decisions and develop a process-driven routine.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="about">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#home">
+            <div class="brand-mark">AE</div>
+            <div class="brand-name">Aurex <span>Edge</span></div>
+          </a>
+          <p>
+            Premium market intelligence and trading education focused on clarity,
+            discipline and responsible decision-making.
+          </p>
+        </div>
+
+        <div class="footer-column">
+          <h4>Platform</h4>
+          <a href="#markets">Markets</a>
+          <a href="#calendar">Economic Calendar</a>
+          <a href="#charts">Live Charts</a>
+          <a href="#analysis">Analysis</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Resources</h4>
+          <a href="#education">Education</a>
+          <a href="#">Market News</a>
+          <a href="#">Risk Disclosure</a>
+          <a href="#">Terms & Conditions</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Connect</h4>
+          <a href="https://t.me/aurexedge" target="_blank" rel="noopener">Telegram</a>
+          <a href="#">TikTok</a>
+          <a href="#">Instagram</a>
+          <a href="mailto:hello@aurexedge.com">Email</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> Aurex Edge. All rights reserved.</span>
+        <span>Educational content only. Not financial advice.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+
+
+    // English / Burmese language switcher
+    const languageToggle = document.getElementById("languageToggle");
+    const languageToggleText = document.getElementById("languageToggleText");
+    let currentLanguage = localStorage.getItem("aurex-language") || "en";
+
+    const burmeseTranslations = {
+      "Home": "ပင်မစာမျက်နှာ",
+      "Gold": "ရွှေ",
+      "Markets": "ဈေးကွက်များ",
+      "Economic Calendar": "စီးပွားရေးပြက္ခဒိန်",
+      "Live Charts": "တိုက်ရိုက်ဇယားများ",
+      "Analysis": "သုံးသပ်ချက်",
+      "Education": "လေ့လာရေး",
+      "VIP Channel": "VIP ချန်နယ်",
+      "About": "အကြောင်း",
+      "Dark": "အမှောင်",
+      "Light": "အလင်း",
+      "Join VIP": "VIP ဝင်ရန်",
+
+      "Premium Market Intelligence": "အဆင့်မြင့် ဈေးကွက်အချက်အလက်",
+      "Trade with Clarity.": "ရှင်းလင်းစွာ အရောင်းအဝယ်လုပ်ပါ။",
+      "Move with an Edge.": "အားသာချက်ဖြင့် လှုပ်ရှားပါ။",
+      "Explore Markets": "ဈေးကွက်များ ကြည့်ရန်",
+      "View VIP Access": "VIP အသုံးပြုခွင့် ကြည့်ရန်",
+      "Data-focused insights": "ဒေတာအခြေပြု သုံးသပ်ချက်",
+      "XAUUSD specialization": "XAUUSD အထူးကျွမ်းကျင်မှု",
+      "Telegram delivery": "Telegram မှ ပို့ဆောင်မှု",
+
+      "Aurex Edge Market Desk": "Aurex Edge ဈေးကွက်ဌာန",
+      "Gold-focused intelligence with a broader view of global markets.": "ရွှေကို အဓိကထားပြီး ကမ္ဘာ့ဈေးကွက်တစ်ခုလုံးကို မြင်နိုင်သော သုံးသပ်ချက်။",
+      "Primary Market": "အဓိကဈေးကွက်",
+      "Chart Source": "ဇယားအရင်းအမြစ်",
+      "Calendar": "ပြက္ခဒိန်",
+      "Live Events": "တိုက်ရိုက်ဖြစ်ရပ်များ",
+      "Timezone": "အချိန်ဇုန်",
+      "Bangkok": "ဘန်ကောက်",
+      "Open Gold Workspace": "ရွှေဈေးကွက် ဖွင့်ရန်",
+      "Live Markets": "တိုက်ရိုက်ဈေးကွက်များ",
+
+      "Gold Workspace": "ရွှေဈေးကွက်",
+      "A dedicated view of": "သီးသန့်ကြည့်ရှုနိုင်သော",
+      "XAUUSD price action.": "XAUUSD ဈေးနှုန်းလှုပ်ရှားမှု။",
+      "Interactive TradingView chart": "အသုံးပြုနိုင်သော TradingView ဇယား",
+      "Live market": "တိုက်ရိုက်ဈေးကွက်",
+      "Open full chart ↗": "ဇယားအပြည့်ဖွင့်ရန် ↗",
+
+      "Markets Watch": "ဈေးကွက်စောင့်ကြည့်မှု",
+      "Monitor the pairs": "ငွေကြေးအတွဲများကို",
+      "that matter to you.": "သင့်လိုအပ်ချက်အတိုင်း စောင့်ကြည့်ပါ။",
+      "Market Watchlist": "ဈေးကွက်စောင့်ကြည့်စာရင်း",
+      "Select a symbol to open its candlestick chart": "Candlestick ဇယားဖွင့်ရန် symbol ရွေးပါ",
+      "Forex": "Forex",
+      "Indices": "အညွှန်းကိန်းများ",
+      "Crypto": "Crypto",
+      "Interactive Candlestick Chart": "Candlestick ဇယား",
+      "Live": "တိုက်ရိုက်",
+      "5 min": "၅ မိနစ်",
+      "15 min": "၁၅ မိနစ်",
+      "1 hour": "၁ နာရီ",
+      "4 hours": "၄ နာရီ",
+      "1 day": "၁ ရက်",
+
+      "Euro / U.S. Dollar": "ယူရို / အမေရိကန်ဒေါ်လာ",
+      "Pound / U.S. Dollar": "ပေါင် / အမေရိကန်ဒေါ်လာ",
+      "U.S. Dollar / Yen": "အမေရိကန်ဒေါ်လာ / ယန်း",
+      "Australian Dollar / U.S. Dollar": "ဩစတြေးလျဒေါ်လာ / အမေရိကန်ဒေါ်လာ",
+      "U.S. Dollar / Canadian Dollar": "အမေရိကန်ဒေါ်လာ / ကနေဒါဒေါ်လာ",
+      "U.S. Dollar / Swiss Franc": "အမေရိကန်ဒေါ်လာ / ဆွစ်ဖရန်",
+      "New Zealand Dollar / U.S. Dollar": "နယူးဇီလန်ဒေါ်လာ / အမေရိကန်ဒေါ်လာ",
+      "Nasdaq 100": "Nasdaq 100",
+      "Dow Jones 30": "Dow Jones 30",
+      "U.S. Dollar Index": "အမေရိကန်ဒေါ်လာ အညွှန်းကိန်း",
+      "Bitcoin / U.S. Dollar": "Bitcoin / အမေရိကန်ဒေါ်လာ",
+      "Ethereum / U.S. Dollar": "Ethereum / အမေရိကန်ဒေါ်လာ",
+
+      "Fundamental Calendar": "အခြေခံသတင်းပြက္ခဒိန်",
+      "Today’s events.": "ယနေ့ ဖြစ်ရပ်များ။",
+      "Tomorrow’s volatility.": "မနက်ဖြန်၏ ဈေးလှုပ်ရှားမှု။",
+      "Fundamental News Calendar": "အခြေခံသတင်းပြက္ခဒိန်",
+      "Filter by impact and currency inside the calendar widget": "သက်ရောက်မှုအဆင့်နှင့် ငွေကြေးအလိုက် filter လုပ်ပါ",
+      "High": "သက်ရောက်မှုမြင့်",
+      "Medium": "သက်ရောက်မှုအလယ်",
+      "Low / No impact": "သက်ရောက်မှုနည်း / မရှိ",
+      "Actual": "အမှန်တကယ်",
+      "released result": "ထုတ်ပြန်ပြီး ရလဒ်",
+      "Forecast": "ခန့်မှန်းချက်",
+      "expected result": "မျှော်မှန်းထားသော ရလဒ်",
+      "Previous": "ယခင်",
+      "prior result": "ယခင်ရလဒ်",
+
+      "Technical Analysis": "နည်းပညာသုံးသပ်ချက်",
+      "Structure first.": "ဖွဲ့စည်းပုံကို အရင်ကြည့်ပါ။",
+      "Execution second.": "ထို့နောက် အကောင်အထည်ဖော်ပါ။",
+      "XAUUSD Daily Bias": "XAUUSD နေ့စဉ်ဦးတည်ချက်",
+      "Bullish above 2,405": "2,405 အထက်တွင် အတက်ဘက်",
+      "Illustrative trade framework": "နမူနာ အရောင်းအဝယ်အစီအစဉ်",
+      "Bullish bias": "အတက်ဘက် ဦးတည်ချက်",
+      "Entry Zone": "ဝင်ရောက်ဧရိယာ",
+      "Target": "ရည်မှန်းချက်",
+      "Invalidation": "မမှန်တော့သည့်အဆင့်",
+      "Technical Confluence": "နည်းပညာဆိုင်ရာ ပေါင်းစည်းချက်",
+      "Current directional factors": "လက်ရှိ ဦးတည်ချက်အချက်များ",
+      "Trend Strength": "Trend အား",
+      "Strong": "အားကောင်း",
+      "Momentum": "Momentum",
+      "Bullish": "အတက်ဘက်",
+      "Volatility": "ဈေးလှုပ်ရှားမှု",
+      "Moderate": "အလယ်အလတ်",
+      "Buyer Control": "ဝယ်သူများ ထိန်းချုပ်မှု",
+      "Above": "အထက်",
+      "Session": "Session",
+      "London": "လန်ဒန်",
+
+      "Analyst Insights": "လေ့လာသူ သုံးသပ်ချက်များ",
+      "Context behind": "ဈေးနှုန်းလှုပ်ရှားမှု၏",
+      "the price movement.": "နောက်ခံအကြောင်းရင်း။",
+      "View All Insights": "သုံးသပ်ချက်အားလုံး ကြည့်ရန်",
+      "Read analysis": "သုံးသပ်ချက် ဖတ်ရန်",
+      "Macro": "မက်ခရို",
+      "Strategy": "ဗျူဟာ",
+
+      "Aurex Edge VIP": "Aurex Edge VIP",
+      "Serious market guidance, delivered directly on Telegram.": "အရေးကြီးသော ဈေးကွက်လမ်းညွှန်ချက်များကို Telegram မှ တိုက်ရိုက်ရယူပါ။",
+      "XAUUSD trade ideas": "XAUUSD အရောင်းအဝယ်အကြံပြုချက်များ",
+      "Entry and invalidation levels": "ဝင်ရောက်နှင့် ပယ်ဖျက်အဆင့်များ",
+      "Market preparation notes": "ဈေးကွက်ပြင်ဆင်မှု မှတ်စုများ",
+      "News-event guidance": "သတင်းဖြစ်ရပ် လမ်းညွှန်ချက်",
+      "Open Telegram Channel": "Telegram ချန်နယ် ဖွင့်ရန်",
+      "Most Popular": "လူကြိုက်အများဆုံး",
+      "VIP Membership": "VIP အဖွဲ့ဝင်မှု",
+      "/ month": "/ လ",
+      "Premium Telegram access": "အထူး Telegram အသုံးပြုခွင့်",
+      "Structured technical analysis": "စနစ်တကျ နည်းပညာသုံးသပ်ချက်",
+      "Trade management updates": "Trade စီမံခန့်ခွဲမှု အပ်ဒိတ်များ",
+      "Weekly market outlook": "အပတ်စဉ် ဈေးကွက်မြင်ကွင်း",
+      "Educational breakdowns": "ပညာရေးဆိုင်ရာ ရှင်းလင်းချက်များ",
+      "Join Aurex Edge VIP": "Aurex Edge VIP ဝင်ရန်",
+
+      "Trading Education": "Trading လေ့လာရေး",
+      "Build skill.": "ကျွမ်းကျင်မှု တည်ဆောက်ပါ။",
+      "Not dependency.": "မှီခိုမှု မတည်ဆောက်ပါနှင့်။",
+      "Market Structure": "ဈေးကွက်ဖွဲ့စည်းပုံ",
+      "Risk Management": "အန္တရာယ်စီမံခန့်ခွဲမှု",
+      "Economic News": "စီးပွားရေးသတင်း",
+      "Trading Psychology": "Trading စိတ်ပညာ",
+
+      "Platform": "ပလက်ဖောင်း",
+      "Resources": "အရင်းအမြစ်များ",
+      "Market News": "ဈေးကွက်သတင်း",
+      "Risk Disclosure": "အန္တရာယ်ရှင်းလင်းချက်",
+      "Terms & Conditions": "စည်းမျဉ်းနှင့် သတ်မှတ်ချက်များ",
+      "Connect": "ဆက်သွယ်ရန်",
+      "Educational content only. Not financial advice.": "ပညာရေးအတွက်သာ ဖြစ်ပြီး ငွေကြေးအကြံပေးချက် မဟုတ်ပါ။"
+    };
+
+    const originalEnglishText = new Map();
+
+    function normalizeText(value) {
+      return String(value || "").replace(/\s+/g, " ").trim();
+    }
+
+    function collectTranslatableText() {
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode(node) {
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (["SCRIPT", "STYLE", "TEXTAREA"].includes(parent.tagName)) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            const normalized = normalizeText(node.nodeValue);
+            return burmeseTranslations[normalized]
+              ? NodeFilter.FILTER_ACCEPT
+              : NodeFilter.FILTER_REJECT;
+          }
+        }
+      );
+
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+
+      nodes.forEach(node => {
+        originalEnglishText.set(node, node.nodeValue);
+      });
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLanguage === "my" ? "my" : "en";
+
+      originalEnglishText.forEach((original, node) => {
+        const english = normalizeText(original);
+
+        if (currentLanguage === "my" && burmeseTranslations[english]) {
+          const leading = original.match(/^\s*/)?.[0] || "";
+          const trailing = original.match(/\s*$/)?.[0] || "";
+          node.nodeValue = leading + burmeseTranslations[english] + trailing;
+        } else {
+          node.nodeValue = original;
+        }
+      });
+
+      languageToggleText.textContent =
+        currentLanguage === "en" ? "မြန်မာ" : "English";
+
+      const themeText = document.getElementById("themeToggleText");
+      if (themeText) {
+        if (currentLanguage === "my") {
+          themeText.textContent =
+            document.documentElement.getAttribute("data-theme") === "dark"
+              ? "အလင်း"
+              : "အမှောင်";
+        } else {
+          themeText.textContent =
+            document.documentElement.getAttribute("data-theme") === "dark"
+              ? "Light"
+              : "Dark";
+        }
+      }
+    }
+
+    languageToggle?.addEventListener("click", () => {
+      currentLanguage = currentLanguage === "en" ? "my" : "en";
+      localStorage.setItem("aurex-language", currentLanguage);
+      applyLanguage();
+    });
+
+    collectTranslatableText();
+    applyLanguage();
+
+
+    // Aurex Edge dynamic TradingView widgets and theme switcher
+    const rootElement = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeToggleText = document.getElementById("themeToggleText");
+    const themeToggleIcon = document.getElementById("themeToggleIcon");
+
+    let currentTheme = localStorage.getItem("aurex-theme") || "light";
+    let selectedMarketSymbol = "FX:EURUSD";
+    let selectedMarketName = "EURUSD";
+    let selectedMarketInterval = "15";
+
+    function tradingViewTheme() {
+      return currentTheme === "dark" ? "dark" : "light";
+    }
+
+    function chartBackground() {
+      return currentTheme === "dark"
+        ? "rgba(7, 20, 15, 1)"
+        : "rgba(247, 246, 242, 1)";
+    }
+
+    function chartGrid() {
+      return currentTheme === "dark"
+        ? "rgba(255, 255, 255, 0.06)"
+        : "rgba(8, 59, 46, 0.08)";
+    }
+
+    function mountTradingViewWidget(containerId, scriptSource, config) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.innerHTML = '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
+
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = scriptSource;
+      script.async = true;
+      script.textContent = JSON.stringify(config);
+      container.appendChild(script);
+    }
+
+    function renderGoldChart() {
+      mountTradingViewWidget(
+        "goldChartWidget",
+        "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
+        {
+          autosize: true,
+          symbol: "OANDA:XAUUSD",
+          interval: "15",
+          timezone: "Asia/Bangkok",
+          theme: tradingViewTheme(),
+          style: "1",
+          locale: "en",
+          allow_symbol_change: false,
+          calendar: false,
+          hide_side_toolbar: false,
+          hide_top_toolbar: false,
+          save_image: true,
+          backgroundColor: chartBackground(),
+          gridColor: chartGrid(),
+          withdateranges: true,
+          support_host: "https://www.tradingview.com",
+          overrides: {
+            "mainSeriesProperties.candleStyle.upColor": "#376b89",
+            "mainSeriesProperties.candleStyle.downColor": "#000000",
+            "mainSeriesProperties.candleStyle.borderUpColor": "#376b89",
+            "mainSeriesProperties.candleStyle.borderDownColor": "#000000",
+            "mainSeriesProperties.candleStyle.wickUpColor": "#376b89",
+            "mainSeriesProperties.candleStyle.wickDownColor": "#000000"
+          }
+        }
+      );
+    }
+
+    function renderMarketChart() {
+      const title = document.getElementById("selectedMarketTitle");
+      if (title) title.textContent = selectedMarketName;
+
+      mountTradingViewWidget(
+        "marketChartWidget",
+        "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
+        {
+          autosize: true,
+          symbol: selectedMarketSymbol,
+          interval: selectedMarketInterval,
+          timezone: "Asia/Bangkok",
+          theme: tradingViewTheme(),
+          style: "1",
+          locale: "en",
+          allow_symbol_change: true,
+          calendar: false,
+          hide_side_toolbar: false,
+          hide_top_toolbar: false,
+          save_image: true,
+          backgroundColor: chartBackground(),
+          gridColor: chartGrid(),
+          withdateranges: true,
+          support_host: "https://www.tradingview.com",
+          overrides: {
+            "mainSeriesProperties.candleStyle.upColor": "#376b89",
+            "mainSeriesProperties.candleStyle.downColor": "#000000",
+            "mainSeriesProperties.candleStyle.borderUpColor": "#376b89",
+            "mainSeriesProperties.candleStyle.borderDownColor": "#000000",
+            "mainSeriesProperties.candleStyle.wickUpColor": "#376b89",
+            "mainSeriesProperties.candleStyle.wickDownColor": "#000000"
+          }
+        }
+      );
+    }
+
+    function renderEconomicCalendar() {
+      mountTradingViewWidget(
+        "economicCalendarWidget",
+        "https://s3.tradingview.com/external-embedding/embed-widget-events.js",
+        {
+          colorTheme: tradingViewTheme(),
+          isTransparent: true,
+          width: "100%",
+          height: "100%",
+          locale: "en",
+          importanceFilter: "-1,0,1",
+          countryFilter: "us,eu,gb,jp,au,ca,ch,nz,cn"
+        }
+      );
+    }
+
+    function updateThemeControls() {
+      rootElement.setAttribute("data-theme", currentTheme);
+      themeToggleText.textContent =
+        currentLanguage === "my"
+          ? (currentTheme === "dark" ? "အလင်း" : "အမှောင်")
+          : (currentTheme === "dark" ? "Light" : "Dark");
+      themeToggleIcon.textContent = currentTheme === "dark" ? "☀" : "☾";
+    }
+
+    function renderAllMarketWidgets() {
+      renderGoldChart();
+      renderMarketChart();
+      renderEconomicCalendar();
+    }
+
+    themeToggle?.addEventListener("click", () => {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      localStorage.setItem("aurex-theme", currentTheme);
+      updateThemeControls();
+      renderAllMarketWidgets();
+    });
+
+    document.querySelectorAll(".symbol-category").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".symbol-category")
+          .forEach(item => item.classList.remove("active"));
+
+        document.querySelectorAll(".symbol-list")
+          .forEach(list => list.classList.remove("active"));
+
+        button.classList.add("active");
+        document
+          .querySelector(`[data-symbol-list="${button.dataset.category}"]`)
+          ?.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".symbol-button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".symbol-button")
+          .forEach(item => item.classList.remove("active"));
+
+        button.classList.add("active");
+        selectedMarketSymbol = button.dataset.symbol;
+        selectedMarketName = button.dataset.name;
+        renderMarketChart();
+      });
+    });
+
+    document.getElementById("marketInterval")?.addEventListener("change", event => {
+      selectedMarketInterval = event.target.value;
+      renderMarketChart();
+    });
+
+    updateThemeControls();
+    renderAllMarketWidgets();
+
+
+    // Live charts above are supplied by TradingView.
+
+    // Ticker data
+    const markets = [
+      { symbol: "XAUUSD", label: "Gold Spot", value: "2,418.72", change: "+0.63%", dir: "up" },
+      { symbol: "EURUSD", label: "Euro / Dollar", value: "1.0846", change: "+0.18%", dir: "up" },
+      { symbol: "GBPUSD", label: "Pound / Dollar", value: "1.2718", change: "-0.12%", dir: "down" },
+      { symbol: "USDJPY", label: "Dollar / Yen", value: "157.42", change: "+0.31%", dir: "up" },
+      { symbol: "NAS100", label: "Nasdaq 100", value: "20,164", change: "+0.44%", dir: "up" },
+      { symbol: "US30", label: "Dow Jones", value: "39,842", change: "-0.09%", dir: "down" },
+      { symbol: "BTCUSD", label: "Bitcoin", value: "66,284", change: "+1.26%", dir: "up" }
+    ];
+
+    const tickerItems = document.getElementById("tickerItems");
+    const duplicatedMarkets = [...markets, ...markets];
+
+    duplicatedMarkets.forEach(market => {
+      const item = document.createElement("div");
+      item.className = "ticker-item";
+      item.innerHTML = `
+        <div>
+          <strong>${market.symbol}</strong>
+          <span>${market.label}</span>
+        </div>
+        <div class="ticker-value">
+          <strong>${market.value}</strong>
+          <span class="${market.dir}">${market.change}</span>
+        </div>
+      `;
+      tickerItems.appendChild(item);
+    });
+
+    // Header scroll behavior
+    const header = document.getElementById("siteHeader");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 30);
+    });
+
+    // Mobile navigation
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+
+    menuBtn.addEventListener("click", () => {
+      navLinks.classList.toggle("open");
+    });
+
+    navLinks.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => navLinks.classList.remove("open"));
+    });
+
+    // Economic calendar is supplied by TradingView.
+
+    // Timeframe buttons
+    document.querySelectorAll(".timeframe").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".timeframe").forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+      });
+    });
+
+    // Scroll reveal
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+    // Active navigation section
+    const sections = document.querySelectorAll("main section[id], footer[id]");
+    const navAnchors = document.querySelectorAll(".nav-links a");
+
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        navAnchors.forEach(link => {
+          link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+        });
+      });
+    }, { rootMargin: "-40% 0px -52% 0px" });
+
+    sections.forEach(section => sectionObserver.observe(section));
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+  <script>
+
+    // Left category menu: submenus appear only after clicking.
+    const categorySidebar = document.getElementById("categorySidebar");
+    const categoryOverlay = document.getElementById("categoryOverlay");
+    const sidebarClose = document.getElementById("sidebarClose");
+
+    function openCategoryMenu() {
+      categorySidebar?.classList.add("open");
+      categoryOverlay?.classList.add("open");
+      if (window.innerWidth <= 980) document.body.style.overflow = "hidden";
+    }
+
+    function closeCategoryMenu() {
+      categorySidebar?.classList.remove("open");
+      categoryOverlay?.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("menuBtn")?.addEventListener("click", openCategoryMenu);
+    sidebarClose?.addEventListener("click", closeCategoryMenu);
+    categoryOverlay?.addEventListener("click", closeCategoryMenu);
+
+    document.querySelectorAll(".category-button").forEach(button => {
+      button.addEventListener("click", () => {
+        const group = button.closest(".category-group");
+        const shouldOpen = !group.classList.contains("open");
+
+        document.querySelectorAll(".category-group").forEach(item => {
+          item.classList.remove("open");
+          item.querySelector(".category-button")?.setAttribute("aria-expanded", "false");
+        });
+
+        if (shouldOpen) {
+          group.classList.add("open");
+          button.setAttribute("aria-expanded", "true");
+        }
+      });
+    });
+
+    document.querySelectorAll(".category-nav a").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".category-nav a").forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+        if (window.innerWidth <= 980) closeCategoryMenu();
+      });
+    });
+
+  </script>
+  <script>
+
+    // Dashboard page navigation
+    const dashboardSidebar = document.getElementById("dashboardSidebar");
+    const dashboardOverlay = document.getElementById("dashboardOverlay");
+    const dashboardMenuButton = document.getElementById("dashboardMenuButton");
+    const dashboardClose = document.getElementById("dashboardClose");
+    const dashboardPageTitle = document.getElementById("dashboardPageTitle");
+    const dashboardPageKicker = document.getElementById("dashboardPageKicker");
+    const dashboardTime = document.getElementById("dashboardTime");
+
+    const pageLabels = {
+      home: ["Market Dashboard", "Aurex Edge"],
+      gold: ["Gold / XAUUSD", "Markets"],
+      markets: ["Forex Markets", "Markets"],
+      calendar: ["Economic Calendar", "Research"],
+      analysis: ["Technical Analysis", "Research"],
+      "open-account": ["Open Live Account", "Services"],
+      vip: ["VIP Channel", "Services"],
+      education: ["Trading Education", "Services"],
+      about: ["About Aurex Edge", "Company"]
+    };
+
+    const pageLabelsMy = {
+      home: ["ဈေးကွက် Dashboard", "Aurex Edge"],
+      gold: ["ရွှေ / XAUUSD", "ဈေးကွက်များ"],
+      markets: ["Forex ဈေးကွက်များ", "ဈေးကွက်များ"],
+      calendar: ["စီးပွားရေးပြက္ခဒိန်", "လေ့လာသုံးသပ်မှု"],
+      analysis: ["နည်းပညာသုံးသပ်ချက်", "လေ့လာသုံးသပ်မှု"],
+      "open-account": ["Live Account ဖွင့်ရန်", "ဝန်ဆောင်မှုများ"],
+      vip: ["VIP ချန်နယ်", "ဝန်ဆောင်မှုများ"],
+      education: ["Trading လေ့လာရေး", "ဝန်ဆောင်မှုများ"],
+      about: ["Aurex Edge အကြောင်း", "ကုမ္ပဏီ"]
+    };
+
+    function closeDashboardNav() {
+      dashboardSidebar?.classList.remove("open");
+      dashboardOverlay?.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    dashboardMenuButton?.addEventListener("click", () => {
+      dashboardSidebar?.classList.add("open");
+      dashboardOverlay?.classList.add("open");
+      document.body.style.overflow = "hidden";
+    });
+
+    dashboardClose?.addEventListener("click", closeDashboardNav);
+    dashboardOverlay?.addEventListener("click", closeDashboardNav);
+
+    function activateDashboardPage(target, updateHash = true) {
+      const validTarget = document.getElementById(target) ? target : "home";
+
+      document.querySelectorAll(".dashboard-link").forEach(link => {
+        link.classList.toggle("active", link.dataset.target === validTarget);
+      });
+
+      document.querySelectorAll(".dashboard-main > section, .dashboard-main > .ticker-wrap, footer").forEach(item => {
+        item.classList.remove("dashboard-active");
+      });
+
+      const selected = document.getElementById(validTarget);
+      selected?.classList.add("dashboard-active");
+
+      if (validTarget === "home") {
+        document.querySelector(".ticker-wrap")?.classList.add("dashboard-active");
+      }
+
+      if (validTarget === "about") {
+        document.querySelector("footer#about")?.classList.add("dashboard-active");
+      }
+
+      const language = document.documentElement.lang === "my" ? pageLabelsMy : pageLabels;
+      const labels = language[validTarget] || language.home;
+      dashboardPageTitle.textContent = labels[0];
+      dashboardPageKicker.textContent = labels[1];
+
+      if (updateHash) {
+        history.replaceState(null, "", "#" + validTarget);
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      closeDashboardNav();
+    }
+
+    document.querySelectorAll(".dashboard-link").forEach(link => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        activateDashboardPage(link.dataset.target);
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      activateDashboardPage(location.hash.slice(1) || "home", false);
+    });
+
+    setInterval(() => {
+      dashboardTime.textContent = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Bangkok",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(new Date()) + " BKK";
+    }, 1000);
+
+    activateDashboardPage(location.hash.slice(1) || "home", false);
+
+  </script>
+  <script>
+
+    // Collapsible sidebar with persistent state
+    const sidebarCollapseButton = document.getElementById("sidebarCollapseButton");
+    const sidebarCollapseIcon = document.getElementById("sidebarCollapseIcon");
+    let sidebarIsCollapsed =
+      localStorage.getItem("aurex-sidebar-collapsed") === "true";
+
+    function applySidebarState() {
+      const canCollapse = window.innerWidth > 980;
+      document.documentElement.classList.toggle(
+        "sidebar-collapsed",
+        canCollapse && sidebarIsCollapsed
+      );
+
+      if (sidebarCollapseButton) {
+        sidebarCollapseButton.setAttribute(
+          "aria-label",
+          sidebarIsCollapsed ? "Expand sidebar" : "Minimize sidebar"
+        );
+        sidebarCollapseButton.title =
+          sidebarIsCollapsed ? "Expand sidebar" : "Minimize sidebar";
+      }
+
+      if (sidebarCollapseIcon) {
+        sidebarCollapseIcon.textContent = sidebarIsCollapsed ? "›" : "‹";
+      }
+    }
+
+    sidebarCollapseButton?.addEventListener("click", () => {
+      sidebarIsCollapsed = !sidebarIsCollapsed;
+      localStorage.setItem(
+        "aurex-sidebar-collapsed",
+        String(sidebarIsCollapsed)
+      );
+      applySidebarState();
+    });
+
+    window.addEventListener("resize", applySidebarState);
+    applySidebarState();
+
+  </script>
+  <script>
+
+    // Registration guide image lightbox
+    const guideLightbox = document.getElementById("guideLightbox");
+    const guideLightboxImage = document.getElementById("guideLightboxImage");
+    const guideLightboxClose = document.getElementById("guideLightboxClose");
+
+    function closeGuideLightbox() {
+      guideLightbox?.classList.remove("open");
+      guideLightbox?.setAttribute("aria-hidden", "true");
+      if (guideLightboxImage) guideLightboxImage.src = "";
+    }
+
+    document.querySelectorAll("[data-guide-image]").forEach(image => {
+      image.addEventListener("click", () => {
+        if (!guideLightbox || !guideLightboxImage) return;
+        guideLightboxImage.src = image.src;
+        guideLightbox.classList.add("open");
+        guideLightbox.setAttribute("aria-hidden", "false");
+      });
+    });
+
+    guideLightboxClose?.addEventListener("click", closeGuideLightbox);
+    guideLightbox?.addEventListener("click", event => {
+      if (event.target === guideLightbox) closeGuideLightbox();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeGuideLightbox();
+    });
+
+  </script>
+</body>
+</html>
